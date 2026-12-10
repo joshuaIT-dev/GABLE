@@ -6,6 +6,7 @@ require_once __DIR__.'/config.php';
 require_once __DIR__.'/ai_usage.php';
 require_once __DIR__.'/platform_guard.php';
 require_once __DIR__.'/powerup_service.php';
+require_once __DIR__ . '/semester_close_lock.php';
 platform_block_students_if_maintenance();
 $student=(int)($_SESSION['student'] ?? $_SESSION['student_id'] ?? 0);
 if (!$student) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Please sign in.']); exit; }
@@ -29,6 +30,7 @@ try {
         $q=pu_quiz($db,$student,$quiz);
         if (pu_row($db,'SELECT submission_id FROM quiz_idsubmissions WHERE student_id=? AND quiz_id=?',[$student,$quiz])) throw new RuntimeException('This quiz has already been submitted.',409);
         if ($action==='start') {
+            if (grades_locked_for_quiz($db,$quiz)) throw new RuntimeException('Grades for this subject are finalized for the semester, so this quiz is closed.',423);
             pu_query($db,'INSERT IGNORE INTO student_quiz_attempts(student_id,quiz_id,answers) VALUES (?,?,?)',[$student,$quiz,'{}']);
         }
         $attempt=pu_row($db,'SELECT * FROM student_quiz_attempts WHERE student_id=? AND quiz_id=?',[$student,$quiz]);

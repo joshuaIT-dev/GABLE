@@ -298,90 +298,13 @@ if (
 }
 
 
-/*
-|--------------------------------------------------------------------------
-| NORMALIZE STUDENT SECTION
-|--------------------------------------------------------------------------
-|
-| Database examples:
-|
-| A          → Section A
-| B          → Section B
-| Section A  → Section A
-| Section B  → Section B
-|
-*/
+$studentInfo = [
+    'program'    => $sectionData['student_program'] ?? '',
+    'year_level' => $sectionData['student_year'] ?? '',
+    'block'      => $sectionData['student_block'] ?? '',
+];
 
-$studentProgram =
-    strtoupper(
-        trim(
-            $sectionData['student_program'] ?? ''
-        )
-    );
-
-$studentYear =
-    trim(
-        $sectionData['student_year'] ?? ''
-    );
-
-$studentBlock =
-    strtoupper(
-        trim(
-            $sectionData['student_block'] ?? ''
-        )
-    );
-
-// Remove "SECTION " if it exists
-$studentBlock =
-    preg_replace(
-        '/^SECTION\s+/i',
-        '',
-        $studentBlock
-    );
-
-// Build the student's full section
-$studentSection =
-    'SECTION ' .
-    $studentProgram .
-    ' ' .
-    $studentYear .
-    $studentBlock;
-
-
-/*
-|--------------------------------------------------------------------------
-| NORMALIZE QUIZ SECTION
-|--------------------------------------------------------------------------
-*/
-
-$quizSection =
-    strtoupper(
-        trim(
-            $sectionData['quiz_section'] ?? ''
-        )
-    );
-
-$quizSection =
-    preg_replace(
-        '/^SECTION\s+/i',
-        '',
-        $quizSection
-    );
-
-$quizSection =
-    'SECTION ' .
-    $quizSection;
-
-
-/*
-|--------------------------------------------------------------------------
-| VERIFY SECTION MATCH
-|--------------------------------------------------------------------------
-*/
-
-if (
-    $studentSection !== $quizSection
-) {
+if (!student_in_quiz_section($studentInfo, (string)($sectionData['quiz_section'] ?? ''))) {
 
     http_response_code(403);
 

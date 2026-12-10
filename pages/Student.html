@@ -9,7 +9,7 @@
     <script src="../assets/js/color-theme.js?v=7"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/student.css">
-  <link rel="stylesheet" href="../assets/css/student/subjects.css?v=1">
+    <link rel="stylesheet" href="../assets/css/student/subjects.css?v=1">
     <link rel="stylesheet" href="../assets/css/style.css?v=2">
 
     <link rel="stylesheet" href="../assets/css/student/levelup.css?v=2">
@@ -23,14 +23,14 @@
     <link rel="stylesheet" href="../assets/css/student/ai integration/studybuddy.css">
     <link rel="stylesheet" href="../assets/css/student/ai integration/weakspot.css">
     <link rel="stylesheet" href="../assets/css/student/ai integration/hints.css">
-  <link rel="stylesheet" href="../assets/css/lucide-icons.css">
+    <link rel="stylesheet" href="../assets/css/lucide-icons.css">
     <link rel="stylesheet" href="../assets/css/student/student-shell.css?v=16">
-<link rel="stylesheet" href="../assets/css/actions.css?v=2">
-<link rel="stylesheet" href="../assets/css/review-library.css?v=4">
-  <link rel="stylesheet" href="../assets/css/brand-text.css?v=5">
-<link rel="stylesheet" href="../assets/css/surfaces.css?v=3">
-<link rel="stylesheet" href="../assets/css/color-modes.css?v=15">
-<link rel="stylesheet" href="../assets/css/student/student-modes.css?v=58">
+    <link rel="stylesheet" href="../assets/css/actions.css?v=2">
+    <link rel="stylesheet" href="../assets/css/review-library.css?v=4">
+    <link rel="stylesheet" href="../assets/css/brand-text.css?v=5">
+    <link rel="stylesheet" href="../assets/css/surfaces.css?v=3">
+    <link rel="stylesheet" href="../assets/css/color-modes.css?v=15">
+    <link rel="stylesheet" href="../assets/css/student/student-modes.css?v=58">
     <script src="../cursor/cursor.js"></script>
     <script src="../assets/js/student/subjects.js"></script>
 </head>
@@ -44,25 +44,41 @@
             <button class="nav-brand" onclick="switchTab('home')" aria-label="GABLE student home"><span class="brand-mark">G</span><span class="brand-wordmark">GABLE<small>Student workspace</small></span></button>
             <div class="nav-right">
                 <div class="nav-utilities" aria-label="Learning tools">
-                <div class="xp-badge" id="xp-badge-btn">
-                    <button class="xp-nav-trigger" onclick="toggleXpPopup()" aria-controls="xp-popup" aria-expanded="false"><i data-lucide="zap" aria-hidden="true"></i><span class="nav-xp-copy"><small>Available</small><span class="xp-val" id="xp-display">0 XP</span></span></button>
-                    <div class="xp-popup" id="xp-popup"><div class="xp-popup-heading"><div><span class="card-eyebrow">LEVEL PROGRESS</span><div class="xp-popup-label">Your next milestone</div></div><button class="xp-popup-dismiss" onclick="closeXpPopup()" aria-label="Close XP details"><i data-lucide="x" aria-hidden="true"></i></button></div><div class="xp-popup-level" id="popup-level-text"></div><div class="xp-popup-track"><div class="xp-popup-fill" id="popup-fill" style="width:0%"></div></div><div class="xp-popup-sub" id="popup-sub"></div><div class="xp-popup-btns"><button class="btn-xp-dash" onclick="switchTab('xp');closeXpPopup()">View rewards</button><button class="btn-xp-close" onclick="closeXpPopup()">Close</button></div></div>
-                </div>
-                <details class="student-settings">
-                    <summary class="btn-settings" aria-label="Settings" title="Settings"><i data-lucide="settings" aria-hidden="true"></i></summary>
-                    <div class="student-settings-popover">
-                        <div class="settings-appearance"><span>Color mode</span><div class="theme-mount"></div></div>
-                        <button type="button" class="settings-help" onclick="this.closest('details').open=false;openModal('modal-help')"><i data-lucide="circle-help" aria-hidden="true"></i> Help</button>
+                    <div class="xp-badge" id="xp-badge-btn">
+                        <button class="xp-nav-trigger" onclick="toggleXpPopup()" aria-controls="xp-popup" aria-expanded="false"><i data-lucide="zap" aria-hidden="true"></i><span class="nav-xp-copy"><small>Available</small><span class="xp-val" id="xp-display">0 XP</span></span></button>
+                        <div class="xp-popup" id="xp-popup">
+                            <div class="xp-popup-heading">
+                                <div><span class="card-eyebrow">LEVEL PROGRESS</span>
+                                    <div class="xp-popup-label">Your next milestone</div>
+                                </div><button class="xp-popup-dismiss" onclick="closeXpPopup()" aria-label="Close XP details"><i data-lucide="x" aria-hidden="true"></i></button></div>
+                            <div class="xp-popup-level" id="popup-level-text"></div>
+                            <div class="xp-popup-track">
+                                <div class="xp-popup-fill" id="popup-fill" style="width:0%"></div>
+                            </div>
+                            <div class="xp-popup-sub" id="popup-sub"></div>
+                            <div class="xp-popup-btns"><button class="btn-xp-dash" onclick="switchTab('xp');closeXpPopup()">View rewards</button><button class="btn-xp-close" onclick="closeXpPopup()">Close</button></div>
+                        </div>
                     </div>
-                </details>
+                    <details class="student-settings">
+                        <summary class="btn-settings" aria-label="Settings" title="Settings"><i data-lucide="settings" aria-hidden="true"></i></summary>
+                        <div class="student-settings-popover">
+                            <div class="settings-appearance"><span>Color mode</span>
+                                <div class="theme-mount"></div>
+                            </div>
+                            <button type="button" class="settings-help" onclick="this.closest('details').open=false;openModal('modal-help')"><i data-lucide="circle-help" aria-hidden="true"></i> Help</button>
+                        </div>
+                    </details>
                 </div>
                 <div class="nav-account">
-                <button class="profile-badge" onclick="openModal('modal-profile');renderProfileRewards()" aria-label="Open your profile"><span class="s-avatar-nav" id="nav-avatar"></span><span class="profile-info"><strong id="nav-student-name">Student</strong><span id="nav-student-program"></span></span><i class="profile-chevron" data-lucide="chevron-down" aria-hidden="true"></i></button>
-                <button class="btn-logout" onclick="logout()" title="Log out" aria-label="Log out"><i data-lucide="log-out" aria-hidden="true"></i></button>
+                    <button class="profile-badge" onclick="openModal('modal-profile');renderProfileRewards()" aria-label="Open your profile"><span class="s-avatar-nav" id="nav-avatar"></span><span class="profile-info"><strong id="nav-student-name">Student</strong><span id="nav-student-program"></span></span><i class="profile-chevron" data-lucide="chevron-down" aria-hidden="true"></i></button>
+                    <button class="btn-logout" onclick="logout()" title="Log out" aria-label="Log out"><i data-lucide="log-out" aria-hidden="true"></i></button>
                 </div>
             </div>
         </div>
-        <div class="nav-tabs"><button class="nav-tab active" data-panel="home" aria-controls="panel-home" aria-current="page" onclick="switchTab('home')">Home</button><button class="nav-tab" data-panel="quizzes" aria-controls="panel-quizzes" onclick="switchTab('quizzes')">My Quizzes</button><button class="nav-tab" data-panel="scores" aria-controls="panel-scores" onclick="switchTab('scores')">Performance</button><button class="nav-tab" data-panel="leaderboard" aria-controls="panel-leaderboard" onclick="switchTab('leaderboard')">Leaderboard</button><button class="nav-tab" data-panel="studybuddy" aria-controls="panel-studybuddy" onclick="switchTab('studybuddy')"><i data-lucide="bot" aria-hidden="true"></i> GAIA</button><button class="nav-tab" data-panel="powerups" aria-controls="panel-powerups" onclick="switchTab('powerups')">Power-Ups</button><button class="nav-tab" data-panel="xp" aria-controls="panel-xp" onclick="switchTab('xp')">XP &amp; Rewards</button></div>
+        <div class="nav-tabs"><button class="nav-tab active" data-panel="home" aria-controls="panel-home" aria-current="page" onclick="switchTab('home')">Home</button><button class="nav-tab" data-panel="quizzes" aria-controls="panel-quizzes" onclick="switchTab('quizzes')">My Quizzes</button>
+            <button class="nav-tab" data-panel="scores" aria-controls="panel-scores" onclick="switchTab('scores')">Performance</button><button class="nav-tab" data-panel="leaderboard" aria-controls="panel-leaderboard" onclick="switchTab('leaderboard')">Leaderboard</button>
+            <button class="nav-tab" data-panel="studybuddy" aria-controls="panel-studybuddy" onclick="switchTab('studybuddy')"><i data-lucide="bot" aria-hidden="true"></i> GAIA</button><button class="nav-tab" data-panel="powerups" aria-controls="panel-powerups"
+                onclick="switchTab('powerups')">Power-Ups</button><button class="nav-tab" data-panel="xp" aria-controls="panel-xp" onclick="switchTab('xp')">XP &amp; Rewards</button></div>
     </nav>
 
     <div class="main">
@@ -71,11 +87,23 @@
         <div class="panel active" id="panel-home">
 
             <div class="hero-banner student-home-hero fade-up">
-                <div class="hero-text"><div class="card-eyebrow">YOUR STUDENT WORKSPACE</div><h2 id="home-welcome"></h2><p id="home-summary"></p><div class="hero-streak"><button class="btn-join" onclick="switchTab('quizzes')">Continue to my quizzes <span aria-hidden="true">&rarr;</span></button><span class="streak-chip" id="home-streak"></span></div></div>
-                <div class="home-quick-actions"><span class="card-eyebrow">MAKE YOUR NEXT STEP COUNT</span><button onclick="switchTab('studybuddy')"><span><strong>Get GABLE help</strong><small>Ask GAIA about using the student portal</small></span><span aria-hidden="true">&rarr;</span></button><button onclick="switchTab('scores')"><span><strong>Check your progress</strong><small>See your results across subjects</small></span><span aria-hidden="true">&rarr;</span></button></div>
+                <div class="hero-text">
+                    <div class="card-eyebrow">YOUR STUDENT WORKSPACE</div>
+                    <h2 id="home-welcome"></h2>
+                    <p id="home-summary"></p>
+                    <div class="hero-streak"><button class="btn-join" onclick="switchTab('quizzes')">Continue to my quizzes <span aria-hidden="true">&rarr;</span></button><span class="streak-chip" id="home-streak"></span></div>
+                </div>
+                <div class="home-quick-actions"><span class="card-eyebrow">MAKE YOUR NEXT STEP COUNT</span><button onclick="switchTab('studybuddy')"><span><strong>Get GABLE help</strong><small>Ask GAIA about using the student portal</small></span><span aria-hidden="true">&rarr;</span></button>
+                    <button onclick="switchTab('scores')"><span><strong>Check your progress</strong><small>See your results across subjects</small></span><span aria-hidden="true">&rarr;</span></button>
+                </div>
             </div>
 
-            <section class="student-subjects-card"><div class="card-eyebrow">YOUR ENROLLMENT</div><h3>My subjects</h3><p class="metric-caption">Subjects and instructors assigned to your section.</p><div id="student-subjects-list"></div></section>
+            <section class="student-subjects-card">
+                <div class="card-eyebrow">YOUR ENROLLMENT</div>
+                <h3>My subjects</h3>
+                <p class="metric-caption">Subjects and instructors assigned to your section.</p>
+                <div id="student-subjects-list"></div>
+            </section>
 
             <div class="stats-overview fade-up-1">
 
@@ -275,20 +303,20 @@
 
                 </div>
 
-                    <div class="qhb-streak">
+                <div class="qhb-streak">
 
-                        <div class="streak-block">
-                            <div class="sb-label">Current Streak</div>
-                            <div class="sb-val" id="current-streak-value"></div>
-                        </div>
-
-                        <div class="streak-block">
-                            <div class="sb-label">Next Milestone</div>
-                            <div class="sb-val" id="next-milestone-value">
-                            </div>
-                        </div>
-
+                    <div class="streak-block">
+                        <div class="sb-label">Current Streak</div>
+                        <div class="sb-val" id="current-streak-value"></div>
                     </div>
+
+                    <div class="streak-block">
+                        <div class="sb-label">Next Milestone</div>
+                        <div class="sb-val" id="next-milestone-value">
+                        </div>
+                    </div>
+
+                </div>
             </div>
 
             <div class="section-title fade-up-1">
@@ -296,61 +324,133 @@
                 <span class="section-tag">High Stakes!</span>
             </div>
 
-            <div class="battle-cards-grid fade-up-1"
-     id="formal-battle-grid">
-</div>
+            <div class="battle-cards-grid fade-up-1" id="formal-battle-grid">
+            </div>
 
 
-<div style="height:1.5rem"></div>
+            <div style="height:1.5rem"></div>
 
 
-<div class="section-title fade-up-2">
-    <i data-lucide="library-big" class="emoji-lucide" aria-hidden="true"></i> Informal Quizzes (Homework & Practice)
-</div>
+            <div class="section-title fade-up-2">
+                <i data-lucide="library-big" class="emoji-lucide" aria-hidden="true"></i> Informal Quizzes (Homework & Practice)
+            </div>
 
 
-<div class="battle-cards-grid fade-up-2"
-     id="informal-battle-grid">
-</div>
+            <div class="battle-cards-grid fade-up-2" id="informal-battle-grid">
+            </div>
 
 
-<div style="height:1.5rem"></div>
+            <div style="height:1.5rem"></div>
 
 
-<section class="quiz-history" aria-label="Completed quiz history">
-    <h2 class="section-title">Completed Quiz History</h2>
-    <p class="history-hint">Choose a subject to browse your completed quizzes.</p>
-    <section class="history-group" aria-labelledby="formal-history-title">
-        <div class="history-header">
-            <h3 id="formal-history-title">Formal Quizzes</h3>
-            <label>Subject <select id="formal-history-subject" onchange="renderQuizzes()"><option value="">All subjects</option></select></label>
-        </div>
-        <div class="completed-list" id="completed-formal-list"></div>
-    </section>
-    <section class="history-group" aria-labelledby="informal-history-title">
-        <div class="history-header">
-            <h3 id="informal-history-title">Informal Quizzes</h3>
-            <label>Subject <select id="informal-history-subject" onchange="renderQuizzes()"><option value="">All subjects</option></select></label>
-        </div>
-        <div class="completed-list" id="completed-informal-list"></div>
-    </section>
-</section>
+            <section class="quiz-history" aria-label="Completed quiz history">
+                <h2 class="section-title">Completed Quiz History</h2>
+                <p class="history-hint">Choose a subject to browse your completed quizzes.</p>
+                <section class="history-group" aria-labelledby="formal-history-title">
+                    <div class="history-header">
+                        <h3 id="formal-history-title">Formal Quizzes</h3>
+                        <label>Subject <select id="formal-history-subject" onchange="renderQuizzes()"><option value="">All subjects</option></select></label>
+                    </div>
+                    <div class="completed-list" id="completed-formal-list"></div>
+                </section>
+                <section class="history-group" aria-labelledby="informal-history-title">
+                    <div class="history-header">
+                        <h3 id="informal-history-title">Informal Quizzes</h3>
+                        <label>Subject <select id="informal-history-subject" onchange="renderQuizzes()"><option value="">All subjects</option></select></label>
+                    </div>
+                    <div class="completed-list" id="completed-informal-list"></div>
+                </section>
+            </section>
         </div>
 
 
         <!-- ══ PERFORMANCE ══ -->
         <div class="panel" id="panel-scores">
-            <div class="student-panel-heading"><h2>Your performance</h2><p>Compare quiz types and see your progress in every subject.</p></div>
+            <div class="student-panel-heading">
+                <h2>Your performance</h2>
+                <p>Compare quiz types and see your progress in every subject.</p>
+            </div>
             <div class="os-grid performance-summary">
-                <div class="os-item"><div class="os-val" id="overall-accuracy">--</div><div class="os-label">Average graded score</div></div>
-                <div class="os-item"><div class="os-val" id="overall-completed">0</div><div class="os-label">Quizzes submitted</div></div>
-                <div class="os-item"><div class="os-val" id="overall-streak">0</div><div class="os-label">Perfect-score streak</div></div>
-                <div class="os-item"><div class="os-val" id="overall-xp">0</div><div class="os-label">Quiz XP earned</div></div>
+                <div class="os-item">
+                    <div class="os-val" id="overall-accuracy">--</div>
+                    <div class="os-label">Average graded score</div>
+                </div>
+                <div class="os-item">
+                    <div class="os-val" id="overall-completed">0</div>
+                    <div class="os-label">Quizzes submitted</div>
+                </div>
+                <div class="os-item">
+                    <div class="os-val" id="overall-streak">0</div>
+                    <div class="os-label">Perfect-score streak</div>
+                </div>
+                <div class="os-item">
+                    <div class="os-val" id="overall-xp">0</div>
+                    <div class="os-label">Quiz XP earned</div>
+                </div>
             </div>
             <div class="performance-legend"><span class="formal">Formal quizzes</span><span class="informal">Informal quizzes</span></div>
-            <div class="perf-comparison"><article class="pc-metric"><h3>Average score</h3><p class="metric-caption">Graded quizzes only | 0-100%</p><div class="pc-bars"><div class="pc-bar-group"><div class="pc-bar-label"><span class="pc-bar-name">Formal</span><strong class="pc-bar-val" id="formal-average">--</strong></div><div class="pc-bar-track"><div class="pc-bar-fill formal" id="formal-average-bar" style="width:0%"></div></div></div><div class="pc-bar-group"><div class="pc-bar-label"><span class="pc-bar-name">Informal</span><strong class="pc-bar-val" id="informal-average">--</strong></div><div class="pc-bar-track"><div class="pc-bar-fill informal" id="informal-average-bar" style="width:0%"></div></div></div></div></article><article class="pc-metric"><h3>Quiz XP earned</h3><p class="metric-caption">Share of earned quiz XP | 0-100%</p><div class="pc-bars"><div class="pc-bar-group"><div class="pc-bar-label"><span class="pc-bar-name">Formal</span><strong class="pc-bar-val" id="formal-xp">--</strong></div><div class="pc-bar-track"><div class="pc-bar-fill formal" id="formal-xp-bar" style="width:0%"></div></div></div><div class="pc-bar-group"><div class="pc-bar-label"><span class="pc-bar-name">Informal</span><strong class="pc-bar-val" id="informal-xp">--</strong></div><div class="pc-bar-track"><div class="pc-bar-fill informal" id="informal-xp-bar" style="width:0%"></div></div></div></div></article><article class="pc-metric"><h3>Completion</h3><p class="metric-caption">Submitted quizzes / assigned quizzes | 0-100%</p><div class="pc-bars"><div class="pc-bar-group"><div class="pc-bar-label"><span class="pc-bar-name">Formal</span><strong class="pc-bar-val" id="formal-completion">--</strong></div><div class="pc-bar-track"><div class="pc-bar-fill formal" id="formal-completion-bar" style="width:0%"></div></div></div><div class="pc-bar-group"><div class="pc-bar-label"><span class="pc-bar-name">Informal</span><strong class="pc-bar-val" id="informal-completion">--</strong></div><div class="pc-bar-track"><div class="pc-bar-fill informal" id="informal-completion-bar" style="width:0%"></div></div></div></div></article></div>
+            <div class="perf-comparison">
+                <article class="pc-metric">
+                    <h3>Average score</h3>
+                    <p class="metric-caption">Graded quizzes only | 0-100%</p>
+                    <div class="pc-bars">
+                        <div class="pc-bar-group">
+                            <div class="pc-bar-label"><span class="pc-bar-name">Formal</span><strong class="pc-bar-val" id="formal-average">--</strong></div>
+                            <div class="pc-bar-track">
+                                <div class="pc-bar-fill formal" id="formal-average-bar" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <div class="pc-bar-group">
+                            <div class="pc-bar-label"><span class="pc-bar-name">Informal</span><strong class="pc-bar-val" id="informal-average">--</strong></div>
+                            <div class="pc-bar-track">
+                                <div class="pc-bar-fill informal" id="informal-average-bar" style="width:0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <article class="pc-metric">
+                    <h3>Quiz XP earned</h3>
+                    <p class="metric-caption">Share of earned quiz XP | 0-100%</p>
+                    <div class="pc-bars">
+                        <div class="pc-bar-group">
+                            <div class="pc-bar-label"><span class="pc-bar-name">Formal</span><strong class="pc-bar-val" id="formal-xp">--</strong></div>
+                            <div class="pc-bar-track">
+                                <div class="pc-bar-fill formal" id="formal-xp-bar" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <div class="pc-bar-group">
+                            <div class="pc-bar-label"><span class="pc-bar-name">Informal</span><strong class="pc-bar-val" id="informal-xp">--</strong></div>
+                            <div class="pc-bar-track">
+                                <div class="pc-bar-fill informal" id="informal-xp-bar" style="width:0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                <article class="pc-metric">
+                    <h3>Completion</h3>
+                    <p class="metric-caption">Submitted quizzes / assigned quizzes | 0-100%</p>
+                    <div class="pc-bars">
+                        <div class="pc-bar-group">
+                            <div class="pc-bar-label"><span class="pc-bar-name">Formal</span><strong class="pc-bar-val" id="formal-completion">--</strong></div>
+                            <div class="pc-bar-track">
+                                <div class="pc-bar-fill formal" id="formal-completion-bar" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <div class="pc-bar-group">
+                            <div class="pc-bar-label"><span class="pc-bar-name">Informal</span><strong class="pc-bar-val" id="informal-completion">--</strong></div>
+                            <div class="pc-bar-track">
+                                <div class="pc-bar-fill informal" id="informal-completion-bar" style="width:0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
             <section class="subject-perf-card">
-                <div class="subject-section-heading"><div><h3>Subject performance</h3><p>All assigned subjects, including quizzes you have not started.</p></div><button class="btn-secondary" onclick="switchTab('quizzes')">View my quizzes</button></div>
+                <div class="subject-section-heading">
+                    <div>
+                        <h3>Subject performance</h3>
+                        <p>All assigned subjects, including quizzes you have not started.</p>
+                    </div><button class="btn-secondary" onclick="switchTab('quizzes')">View my quizzes</button></div>
                 <div id="subject-performance-grid" class="subject-performance-grid"></div>
             </section>
         </div>
@@ -389,9 +489,14 @@
             <div class="studybuddy-workspace">
                 <aside class="studybuddy-guide sb-history-sidebar">
                     <button class="sb-new-chat" onclick="sbNewChat()">+ New conversation</button>
-                    <div class="sb-history-heading"><h3>Chat history</h3><button onclick="sbLoadHistory()" aria-label="Refresh chat history" title="Refresh history"><i data-lucide="refresh-cw" aria-hidden="true"></i></button></div>
-                    <div id="sb-history-list" class="sb-history-list" aria-label="Saved conversations"><p class="sb-history-empty">Loading conversations...</p></div>
-                    <details class="sb-study-options" open><summary><span class="sb-help-title"><i data-lucide="circle-help" aria-hidden="true"></i><span>Quick GABLE help</span></span></summary><button type="button" onclick="sbPrompt('quizzes')">Find my quizzes</button><button type="button" onclick="sbPrompt('results')">Understand my results</button><button type="button" onclick="sbPrompt('rewards')">Check XP and rewards</button></details>
+                    <div class="sb-history-heading">
+                        <h3>Chat history</h3><button onclick="sbLoadHistory()" aria-label="Refresh chat history" title="Refresh history"><i data-lucide="refresh-cw" aria-hidden="true"></i></button></div>
+                    <div id="sb-history-list" class="sb-history-list" aria-label="Saved conversations">
+                        <p class="sb-history-empty">Loading conversations...</p>
+                    </div>
+                    <details class="sb-study-options" open>
+                        <summary><span class="sb-help-title"><i data-lucide="circle-help" aria-hidden="true"></i><span>Quick GABLE help</span></span>
+                        </summary><button type="button" onclick="sbPrompt('quizzes')">Find my quizzes</button><button type="button" onclick="sbPrompt('results')">Understand my results</button><button type="button" onclick="sbPrompt('rewards')">Check XP and rewards</button></details>
                 </aside>
                 <div id="studybuddy-chat-host"></div>
             </div>
@@ -400,8 +505,14 @@
         <div class="panel" id="panel-powerups">
 
             <div class="pu-hero fade-up">
-                <div class="pu-hero-left"><div class="card-eyebrow">EARNED THROUGH PROGRESS</div><h2>Your learning toolkit</h2><p>Use the rewards you have earned, see what is available, and plan your next unlock.</p><button class="btn-secondary" onclick="switchTab('xp')">View level progress &rarr;</button></div>
-                <div class="pu-hero-stats"><div><strong id="pu-unlocked-count">0 / 7</strong><span>Rewards unlocked</span></div><div><strong id="pu-uses-count">0</strong><span>Uses available</span></div></div>
+                <div class="pu-hero-left">
+                    <div class="card-eyebrow">EARNED THROUGH PROGRESS</div>
+                    <h2>Your learning toolkit</h2>
+                    <p>Use the rewards you have earned, see what is available, and plan your next unlock.</p><button class="btn-secondary" onclick="switchTab('xp')">View level progress &rarr;</button></div>
+                <div class="pu-hero-stats">
+                    <div><strong id="pu-unlocked-count">0 / 7</strong><span>Rewards unlocked</span></div>
+                    <div><strong id="pu-uses-count">0</strong><span>Uses available</span></div>
+                </div>
             </div>
 
             <div class="section-title fade-up-1">
@@ -420,22 +531,76 @@
 
         <!-- ══ XP & REWARDS ══ -->
         <div class="panel" id="panel-xp">
-            <div class="student-panel-heading"><h2>XP &amp; Rewards</h2><p>Your progress, your balance, and the rewards you have earned.</p></div>
-            <section id="weekly-streak-reward" class="xp-streak-card"></section><div class="xp-dashboard">
+            <div class="student-panel-heading">
+                <h2>XP &amp; Rewards</h2>
+                <p>Your progress, your balance, and the rewards you have earned.</p>
+            </div>
+            <section id="weekly-streak-reward" class="xp-streak-card"></section>
+            <div class="xp-dashboard">
                 <section class="xp-progress-card xp-progress-panel">
-                    <div class="card-eyebrow">YOUR PROGRESS</div><h3 id="xp-welcome">Keep building your progress</h3><p id="xp-level-sub" class="metric-caption"></p>
-                    <div class="xp-level-block"><div class="xp-level-num" id="xp-level-num"></div><div class="xp-level-info"><div class="lvl-name" id="xp-level-name"></div><div class="lvl-prog" id="xp-next-reward"></div><div class="xp-bar-track"><div class="xp-bar-fill" id="xp-bar-fill-main" style="width:0%"></div></div><div id="next-level-chip" class="next-level-chip"></div></div></div>
+                    <div class="card-eyebrow">YOUR PROGRESS</div>
+                    <h3 id="xp-welcome">Keep building your progress</h3>
+                    <p id="xp-level-sub" class="metric-caption"></p>
+                    <div class="xp-level-block">
+                        <div class="xp-level-num" id="xp-level-num"></div>
+                        <div class="xp-level-info">
+                            <div class="lvl-name" id="xp-level-name"></div>
+                            <div class="lvl-prog" id="xp-next-reward"></div>
+                            <div class="xp-bar-track">
+                                <div class="xp-bar-fill" id="xp-bar-fill-main" style="width:0%"></div>
+                            </div>
+                            <div id="next-level-chip" class="next-level-chip"></div>
+                        </div>
+                    </div>
                     <p class="xp-lifetime-note"><strong id="main-xp-num">0</strong> semester XP. Spending does not lower your level. Every six-month semester restarts when the administrator closes it; XP, levels, frames, power-ups and streaks reset.</p>
-                    <div class="xp-stat-tiles"><div class="xp-stat-tile"><div class="xst-val" id="xp-tile-val">0</div><div class="xst-label">Quiz XP earned</div></div><div class="xp-stat-tile"><div class="xst-val" id="xp-perfect-streak">0</div><div class="xst-label">Perfect streak</div></div><div class="xp-stat-tile"><div class="xst-val" id="xp-completed">0</div><div class="xst-label">Quizzes submitted</div></div></div>
+                    <div class="xp-stat-tiles">
+                        <div class="xp-stat-tile">
+                            <div class="xst-val" id="xp-tile-val">0</div>
+                            <div class="xst-label">Quiz XP earned</div>
+                        </div>
+                        <div class="xp-stat-tile">
+                            <div class="xst-val" id="xp-perfect-streak">0</div>
+                            <div class="xst-label">Perfect streak</div>
+                        </div>
+                        <div class="xp-stat-tile">
+                            <div class="xst-val" id="xp-completed">0</div>
+                            <div class="xst-label">Quizzes submitted</div>
+                        </div>
+                    </div>
                 </section>
                 <section class="redeem-card xp-balance-panel">
-                    <div class="card-eyebrow">AVAILABLE TO SPEND</div><h3>XP balance</h3><div class="rb-val" id="available-xp">0 XP</div><p class="metric-caption">Use your balance for hints or a grade boost.</p>
+                    <div class="card-eyebrow">AVAILABLE TO SPEND</div>
+                    <h3>XP balance</h3>
+                    <div class="rb-val" id="available-xp">0 XP</div>
+                    <p class="metric-caption">Use your balance for hints or a grade boost.</p>
                     <div class="redemption-details"><strong>Grade boost</strong><span>150 XP adds 1 percentage point to an eligible graded formal quiz. Boost the same result repeatedly up to 100%.</span></div>
-                    <button class="btn-use-xp" id="btn-use-xp-main" onclick="confirmBoostFromXP()">Choose a quiz &middot; 150 XP</button><p id="boost-quiz-list" class="metric-caption"></p>
+                    <button class="btn-use-xp" id="btn-use-xp-main" onclick="confirmBoostFromXP()">Choose a quiz &middot; 150 XP</button>
+                    <p id="boost-quiz-list" class="metric-caption"></p>
                 </section>
-                <section class="redeem-card xp-owned-panel"><div class="card-eyebrow">YOUR COLLECTION</div><h3>Earned rewards</h3><p class="metric-caption">Remaining uses stay saved to your account.</p><div id="xp-rewards-wallet"></div><button class="btn-secondary" onclick="switchTab('powerups')">View all power-ups</button></section>
-                <section class="redeem-card xp-journey-panel"><div class="card-eyebrow">WHAT COMES NEXT</div><h3>Level milestones</h3><div id="xp-level-roadmap" class="level-roadmap"></div></section>
-                <section class="accuracy-card xp-earning-panel"><div><div class="card-eyebrow">UNDERSTAND YOUR XP</div><h3>Quiz results &amp; earning rules</h3><p class="metric-caption">Base XP = quiz reward &times; correct answers / total questions. Identification quizzes earn XP after grading. Active power-ups and one-time level bonuses are added separately.</p></div><div class="acc-overall"><span>Average graded score</span><strong id="xp-accuracy">--</strong></div><div class="xp-score-bands"><div><strong>100%</strong><span id="xp-perfect-sub"></span></div><div><strong>90-99%</strong><span id="xp-excellent-sub"></span></div><div><strong>80-89%</strong><span id="xp-good-sub"></span></div><div><strong>70-79%</strong><span id="xp-pass-sub"></span></div></div></section>
+                <section class="redeem-card xp-owned-panel">
+                    <div class="card-eyebrow">YOUR COLLECTION</div>
+                    <h3>Earned rewards</h3>
+                    <p class="metric-caption">Remaining uses stay saved to your account.</p>
+                    <div id="xp-rewards-wallet"></div><button class="btn-secondary" onclick="switchTab('powerups')">View all power-ups</button></section>
+                <section class="redeem-card xp-journey-panel">
+                    <div class="card-eyebrow">WHAT COMES NEXT</div>
+                    <h3>Level milestones</h3>
+                    <div id="xp-level-roadmap" class="level-roadmap"></div>
+                </section>
+                <section class="accuracy-card xp-earning-panel">
+                    <div>
+                        <div class="card-eyebrow">UNDERSTAND YOUR XP</div>
+                        <h3>Quiz results &amp; earning rules</h3>
+                        <p class="metric-caption">Base XP = quiz reward &times; correct answers / total questions. Identification quizzes earn XP after grading. Active power-ups and one-time level bonuses are added separately.</p>
+                    </div>
+                    <div class="acc-overall"><span>Average graded score</span><strong id="xp-accuracy">--</strong></div>
+                    <div class="xp-score-bands">
+                        <div><strong>100%</strong><span id="xp-perfect-sub"></span></div>
+                        <div><strong>90-99%</strong><span id="xp-excellent-sub"></span></div>
+                        <div><strong>80-89%</strong><span id="xp-good-sub"></span></div>
+                        <div><strong>70-79%</strong><span id="xp-pass-sub"></span></div>
+                    </div>
+                </section>
             </div>
         </div>
     </div>
@@ -461,13 +626,40 @@
     <!-- ══ MODAL: STUDENT PROFILE ══ -->
     <div class="modal-overlay account-overlay" id="modal-profile">
         <section class="modal account-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-dialog-title">
-            <header class="account-dialog-header"><div><span class="card-eyebrow">STUDENT ACCOUNT</span><h2 id="profile-dialog-title">Your profile</h2></div><button class="modal-close" onclick="closeModal('modal-profile')" aria-label="Close profile"><i data-lucide="x" aria-hidden="true"></i></button></header>
+            <header class="account-dialog-header">
+                <div><span class="card-eyebrow">STUDENT ACCOUNT</span>
+                    <h2 id="profile-dialog-title">Your profile</h2>
+                </div><button class="modal-close" onclick="closeModal('modal-profile')" aria-label="Close profile"><i data-lucide="x" aria-hidden="true"></i></button></header>
             <div class="account-dialog-body">
-                <div class="profile-identity"><div class="profile-avatar-wrap"><div class="profile-avatar-large" id="profile-avatar"></div><div class="profile-frame-label"></div></div><div class="profile-identity-copy"><h3 id="profile-name"></h3><p id="profile-student-id"></p><div class="profile-meta-pills"><span id="profile-program"></span><span id="profile-year"></span><span id="profile-section"></span></div></div></div>
+                <div class="profile-identity">
+                    <div class="profile-avatar-wrap">
+                        <div class="profile-avatar-large" id="profile-avatar"></div>
+                        <div class="profile-frame-label"></div>
+                    </div>
+                    <div class="profile-identity-copy">
+                        <h3 id="profile-name"></h3>
+                        <p id="profile-student-id"></p>
+                        <div class="profile-meta-pills"><span id="profile-program"></span><span id="profile-year"></span><span id="profile-section"></span></div>
+                    </div>
+                </div>
                 <div class="profile-balance-strip"><span>Available XP</span><strong id="profile-xp-val">0</strong><button onclick="closeModal('modal-profile');switchTab('xp')">View rewards &rarr;</button></div>
-                <div class="profile-stat-grid"><div><strong class="profile-accuracy" id="profile-accuracy">--</strong><span>Accuracy</span></div><div><strong class="profile-rank" id="profile-rank">--</strong><span>Class rank</span></div><div><strong class="profile-completed" id="profile-completed">0</strong><span>Submitted</span></div></div>
-                <dl class="profile-academic-details"><div><dt>College</dt><dd id="profile-college"></dd></div><div><dt>Program</dt><dd id="profile-program-full"></dd></div></dl>
-                <section class="profile-rewards-section"><h3 class="prs-title">Earned rewards</h3><div id="profile-rewards-list"></div></section>
+                <div class="profile-stat-grid">
+                    <div><strong class="profile-accuracy" id="profile-accuracy">--</strong><span>Accuracy</span></div>
+                    <div><strong class="profile-rank" id="profile-rank">--</strong><span>Class rank</span></div>
+                    <div><strong class="profile-completed" id="profile-completed">0</strong><span>Submitted</span></div>
+                </div>
+                <dl class="profile-academic-details">
+                    <div><dt>College</dt>
+                        <dd id="profile-college"></dd>
+                    </div>
+                    <div><dt>Program</dt>
+                        <dd id="profile-program-full"></dd>
+                    </div>
+                </dl>
+                <section class="profile-rewards-section">
+                    <h3 class="prs-title">Earned rewards</h3>
+                    <div id="profile-rewards-list"></div>
+                </section>
             </div>
             <footer class="account-dialog-footer"><button class="btn-secondary" onclick="closeModal('modal-profile');window.location.href='Sdashboard.html'">Open student dashboard</button><button class="btn-secondary" onclick="closeModal('modal-profile')">Done</button></footer>
         </section>
@@ -475,24 +667,44 @@
 
     <div class="modal-overlay account-overlay" id="modal-help">
         <section class="modal account-dialog help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-dialog-title">
-            <header class="account-dialog-header"><div><span class="card-eyebrow">A QUICK GUIDE</span><h2 id="help-dialog-title">How can we help?</h2></div><button class="modal-close" onclick="closeModal('modal-help')" aria-label="Close help"><i data-lucide="x" aria-hidden="true"></i></button></header>
-            <div class="account-dialog-body"><p class="dialog-intro">Find your next step in the student workspace.</p>
+            <header class="account-dialog-header">
+                <div><span class="card-eyebrow">A QUICK GUIDE</span>
+                    <h2 id="help-dialog-title">How can we help?</h2>
+                </div><button class="modal-close" onclick="closeModal('modal-help')" aria-label="Close help"><i data-lucide="x" aria-hidden="true"></i></button></header>
+            <div class="account-dialog-body">
+                <p class="dialog-intro">Find your next step in the student workspace.</p>
                 <div class="help-topic-grid">
-                    <article><span class="help-topic-number">01</span><h3>Take a quiz</h3><p>Open My Quizzes to see formal and informal activities assigned to your section. Choose a card to read the instructions and start.</p><button onclick="closeModal('modal-help');switchTab('quizzes')">My quizzes &rarr;</button></article>
-                    <article><span class="help-topic-number">02</span><h3>Understand your results</h3><p>Multiple-choice answers can be graded automatically. Identification answers wait for instructor review. Performance shows your graded scores and completion.</p><button onclick="closeModal('modal-help');switchTab('scores')">View performance &rarr;</button></article>
-                    <article><span class="help-topic-number">03</span><h3>Unlock and use power-ups</h3><p>Complete assigned quizzes to earn semester XP. Rewards unlock once at these milestones: 300 XP: profile frame; 700: Streak Freeze; 1,200: 50/50; 2,000: 1.5x XP; 3,000: discounted hints; 4,500: free grade boost; 6,500: Master Crown. Spending XP does not lower your level.</p><p>Open Power-Ups for your remaining XP, saved uses and exact steps. Use 50/50 before answering a four-choice question. XP boosts apply to results earning base XP above zero. A grade boost needs a graded formal result below 100% and enabled administrator settings. Each 150 XP boost adds one percentage point; you can boost the same result repeatedly until it reaches 100%, or use an available free token.</p><button onclick="closeModal('modal-help');switchTab('powerups')">Check my power-ups &rarr;</button></article>
-                    <article><span class="help-topic-number">04</span><h3>Get help with GABLE</h3><p>Ask GAIA about portal navigation, quizzes, results, XP, rewards, and other documented GABLE features. GAIA cannot solve course or quiz questions.</p><button onclick="closeModal('modal-help');switchTab('studybuddy')">Open GAIA &rarr;</button></article>
+                    <article><span class="help-topic-number">01</span>
+                        <h3>Take a quiz</h3>
+                        <p>Open My Quizzes to see formal and informal activities assigned to your section. Choose a card to read the instructions and start.</p><button onclick="closeModal('modal-help');switchTab('quizzes')">My quizzes &rarr;</button></article>
+                    <article><span class="help-topic-number">02</span>
+                        <h3>Understand your results</h3>
+                        <p>Multiple-choice answers can be graded automatically. Identification answers wait for instructor review. Performance shows your graded scores and completion.</p><button onclick="closeModal('modal-help');switchTab('scores')">View performance &rarr;</button></article>
+                    <article><span class="help-topic-number">03</span>
+                        <h3>Unlock and use power-ups</h3>
+                        <p>Complete assigned quizzes to earn semester XP. Rewards unlock once at these milestones: 300 XP: profile frame; 700: Streak Freeze; 1,200: 50/50; 2,000: 1.5x XP; 3,000: discounted hints; 4,500: free grade boost; 6,500: Master Crown.
+                            Spending XP does not lower your level.</p>
+                        <p>Open Power-Ups for your remaining XP, saved uses and exact steps. Use 50/50 before answering a four-choice question. XP boosts apply to results earning base XP above zero. A grade boost needs a graded formal result below 100% and
+                            enabled administrator settings. Each 150 XP boost adds one percentage point; you can boost the same result repeatedly until it reaches 100%, or use an available free token.</p><button onclick="closeModal('modal-help');switchTab('powerups')">Check my power-ups &rarr;</button></article>
+                    <article><span class="help-topic-number">04</span>
+                        <h3>Get help with GABLE</h3>
+                        <p>Ask GAIA about portal navigation, quizzes, results, XP, rewards, and other documented GABLE features. GAIA cannot solve course or quiz questions.</p><button onclick="closeModal('modal-help');switchTab('studybuddy')">Open GAIA &rarr;</button></article>
                 </div>
                 <section class="help-review-note help-rewards-note" aria-labelledby="help-rewards-title">
-                    <div class="help-rewards-heading"><span class="help-topic-number">POWER-UP GUIDE</span><h3 id="help-rewards-title">Already own a reward? These apply automatically.</h3></div>
+                    <div class="help-rewards-heading"><span class="help-topic-number">POWER-UP GUIDE</span>
+                        <h3 id="help-rewards-title">Already own a reward? These apply automatically.</h3>
+                    </div>
                     <ul class="help-reward-list">
                         <li><strong>1.5× XP</strong><span>Applies once when an eligible result earns XP. If grading is pending, it waits until grading finishes.</span></li>
                         <li><strong>50% off hints</strong><span>Choose Hint before answering. Each discounted hint needs 25 spendable XP and uses one discount.</span></li>
                         <li><strong>Streak Freeze</strong><span>Miss one day, then submit a quiz the next day. One freeze protects that day; logging in alone or returning later does not count.</span></li>
                     </ul>
-                    <div class="help-rewards-footer"><p>No activation needed. Check your remaining uses in <strong>Power-Ups → Your Power-Up Inventory</strong>. Used-up rewards no longer apply.</p><button class="help-rewards-cta" onclick="closeModal('modal-help');switchTab('powerups')">Check remaining uses <span aria-hidden="true">→</span></button></div>
+                    <div class="help-rewards-footer">
+                        <p>No activation needed. Check your remaining uses in <strong>Power-Ups → Your Power-Up Inventory</strong>. Used-up rewards no longer apply.</p><button class="help-rewards-cta" onclick="closeModal('modal-help');switchTab('powerups')">Check remaining uses <span aria-hidden="true">→</span></button></div>
                 </section>
-                <div class="help-review-note help-grade-note"><strong>Waiting for a grade?</strong><p>A result marked Awaiting review needs your instructor's feedback. Your final score and XP will appear after grading.</p></div>
+                <div class="help-review-note help-grade-note"><strong>Waiting for a grade?</strong>
+                    <p>A result marked Awaiting review needs your instructor's feedback. Your final score and XP will appear after grading.</p>
+                </div>
             </div>
             <footer class="account-dialog-footer"><button class="btn-secondary" onclick="closeModal('modal-help')">Got it</button></footer>
         </section>
@@ -524,20 +736,20 @@
     </div>
 
     <!-- FLAG QUESTION MODAL -->
-<div class="confirm-overlay" id="flag-overlay">
+    <div class="confirm-overlay" id="flag-overlay">
 
-    <div class="confirm-box flag-report-box">
+        <div class="confirm-box flag-report-box">
 
-        <h3><i data-lucide="flag" class="emoji-lucide" aria-hidden="true"></i> Report Question</h3>
+            <h3><i data-lucide="flag" class="emoji-lucide" aria-hidden="true"></i> Report Question</h3>
 
-        <p style="margin-bottom: 1rem;">
-            Why are you flagging this question?
-        </p>
+            <p style="margin-bottom: 1rem;">
+                Why are you flagging this question?
+            </p>
 
 
-        <div class="flag-reasons">
+            <div class="flag-reasons">
 
-            <label class="flag-reason-option">
+                <label class="flag-reason-option">
                 <input
                     type="radio"
                     name="flag-reason"
@@ -548,7 +760,7 @@
             </label>
 
 
-            <label class="flag-reason-option">
+                <label class="flag-reason-option">
                 <input
                     type="radio"
                     name="flag-reason"
@@ -558,7 +770,7 @@
             </label>
 
 
-            <label class="flag-reason-option">
+                <label class="flag-reason-option">
                 <input
                     type="radio"
                     name="flag-reason"
@@ -568,7 +780,7 @@
             </label>
 
 
-            <label class="flag-reason-option">
+                <label class="flag-reason-option">
                 <input
                     type="radio"
                     name="flag-reason"
@@ -578,7 +790,7 @@
             </label>
 
 
-            <label class="flag-reason-option">
+                <label class="flag-reason-option">
                 <input
                     type="radio"
                     name="flag-reason"
@@ -588,32 +800,21 @@
                 <span>Other</span>
             </label>
 
-        </div>
+            </div>
 
 
-        <div
-            id="flag-other-container"
-            style="display:none; margin-top:1rem;"
-        >
+            <div id="flag-other-container" style="display:none; margin-top:1rem;">
 
-            <label
-                for="flag-other-text"
-                style="
+                <label for="flag-other-text" style="
                     display:block;
                     margin-bottom:.45rem;
                     font-size:.82rem;
                     color:rgba(255,255,255,.7);
-                "
-            >
+                ">
                 Additional details
             </label>
 
-            <textarea
-                id="flag-other-text"
-                rows="4"
-                maxlength="450"
-                placeholder="Please explain the issue..."
-                style="
+                <textarea id="flag-other-text" rows="4" maxlength="450" placeholder="Please explain the issue..." style="
                     width:100%;
                     resize:vertical;
                     box-sizing:border-box;
@@ -623,34 +824,26 @@
                     background:rgba(255,255,255,.06);
                     color:white;
                     font-family:inherit;
-                "
-            ></textarea>
+                "></textarea>
 
-        </div>
+            </div>
 
 
-        <div class="confirm-btns">
+            <div class="confirm-btns">
 
-            <button
-    type="button"
-    class="btn-confirm-ok"
-    id="flag-submit"
-    onclick="submitFlagQuestion()">
+                <button type="button" class="btn-confirm-ok" id="flag-submit" onclick="submitFlagQuestion()">
     Submit Flag
 </button>
 
-            <button
-                class="btn-confirm-cancel"
-                onclick="closeFlagModal()"
-            >
+                <button class="btn-confirm-cancel" onclick="closeFlagModal()">
                 Cancel
             </button>
+
+            </div>
 
         </div>
 
     </div>
-
-</div>
 
 
     <!-- TOAST -->
@@ -685,52 +878,50 @@
     <script src="../assets/js/student/ai integration/hints.js"></script>
 
     <script>
+        document.addEventListener('change', function(e) {
 
-document.addEventListener('change', function(e) {
+            if (
+                e.target.name === 'flag-reason'
+            ) {
 
-    if (
-        e.target.name === 'flag-reason'
-    ) {
+                const otherContainer =
+                    document.getElementById(
+                        'flag-other-container'
+                    );
 
-        const otherContainer =
-            document.getElementById(
-                'flag-other-container'
-            );
-
-        if (!otherContainer) return;
+                if (!otherContainer) return;
 
 
-        if (e.target.value === 'Other') {
+                if (e.target.value === 'Other') {
 
-            otherContainer.style.display =
-                'block';
+                    otherContainer.style.display =
+                        'block';
 
-        } else {
+                } else {
 
-            otherContainer.style.display =
-                'none';
+                    otherContainer.style.display =
+                        'none';
 
-            const otherText =
-                document.getElementById(
-                    'flag-other-text'
-                );
+                    const otherText =
+                        document.getElementById(
+                            'flag-other-text'
+                        );
 
-            if (otherText) {
-                otherText.value = '';
+                    if (otherText) {
+                        otherText.value = '';
+                    }
+
+                }
+
             }
 
-        }
+        });
+    </script>
 
-    }
-
-});
-
-</script>
-
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="../assets/js/lucide-emoji.js?v=6"></script>
-<script src="../assets/js/academic-document.js"></script>
-<script src="../assets/js/review-library.js?v=10"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="../assets/js/lucide-emoji.js?v=6"></script>
+    <script src="../assets/js/academic-document.js"></script>
+    <script src="../assets/js/review-library.js?v=10"></script>
 </body>
 
 </html>

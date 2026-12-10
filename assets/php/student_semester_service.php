@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__.'/powerup_service.php';
+// Student_semester_service.php - GABLE student semester service
+require_once __DIR__.'/semester_history_service.php';
 
 function semester_current(mysqli $db): array {
     return pu_row($db,'SELECT * FROM current_xp_semester');
@@ -34,6 +36,7 @@ function semester_lock_students(mysqli $db): void {
 function semester_reset(mysqli $db,int $exportId,int $admin,string $label): void {
     $label=trim($label);
     if ($label==='' || mb_strlen($label)>100) throw new RuntimeException('Enter a semester name of 1–100 characters.',422);
+    $closeRequest=sem_close_gate($db);
     $export=pu_row($db,'SELECT * FROM student_xp_exports WHERE export_id=? AND admin_id=? FOR UPDATE',[$exportId,$admin]);
     if (!$export || $export['used_at']) throw new RuntimeException('Download a fresh semester export before resetting.',409);
     $snapshot=semester_snapshot($db);
@@ -42,12 +45,15 @@ function semester_reset(mysqli $db,int $exportId,int $admin,string $label): void
     }
     $active=pu_row($db,'SELECT COUNT(*) n FROM student_quiz_attempts a LEFT JOIN quiz_idsubmissions q ON q.student_id=a.student_id AND q.quiz_id=a.quiz_id WHERE q.submission_id IS NULL AND a.deadline>UNIX_TIMESTAMP()');
     if ((int)$active['n']>0) throw new RuntimeException('Students have active quiz attempts. Wait for them to finish, then export again.',409);
+    sem_archive_history($db,(int)$export['semester_id']);
+    sem_reset_instructors($db);
     $bounds=$snapshot['cutoffs'];
     pu_query($db,'UPDATE student_xp_semesters SET closed_at=NOW(),closed_by=? WHERE semester_id=?',[$admin,$export['semester_id']]);
     pu_query($db,'INSERT INTO student_xp_semesters(label,scheduled_end,submission_cutoff,redemption_cutoff,use_cutoff,opened_by) VALUES (?,DATE_ADD(CURDATE(),INTERVAL 6 MONTH),?,?,?,?)',[$label,$bounds['submission_cutoff'],$bounds['redemption_cutoff'],$bounds['use_cutoff'],$admin]);
     pu_query($db,'DELETE FROM student_powerup_grants');
     pu_query($db,'DELETE FROM student_reward_progress');
     pu_query($db,'UPDATE student_xp_exports SET used_at=NOW() WHERE export_id=?',[$exportId]);
+    sem_close_complete($db,$closeRequest);
 }
 
 function semester_report_html(array $snapshot,int $exportId,string $created): string {

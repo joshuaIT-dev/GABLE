@@ -1,9 +1,11 @@
 <?php
+//award_student_xp.php - GABLE instructor award student XP service
 session_start();
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 require_once __DIR__.'/config.php';
 require_once __DIR__.'/powerup_service.php';
+require_once __DIR__.'/platform_guard.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -43,9 +45,13 @@ try {
     $assignedStudents=[];
     foreach ($studentIds as $student) {
         pu_lock($db,$student);
-        $assigned=pu_row($db,"SELECT CONCAT(s.first_name,' ',s.last_name) student_name FROM teaching_assignments ta JOIN student s ON ta.section COLLATE utf8mb4_general_ci=CONCAT(s.program,' ',s.year_level,s.block) COLLATE utf8mb4_general_ci WHERE ta.instructor_id=? AND s.student_id=? LIMIT 1",[$instructor,$student]);
-        if (!$assigned) throw new RuntimeException('You can award XP only to students in your assigned sections.',403);
-        $assignedStudents[$student]=trim($assigned['student_name']);
+        $person=pu_row($db,'SELECT first_name,last_name,program,year_level,block FROM student WHERE student_id=?',[$student]);
+        $assigned=null;
+        if ($person) {
+            foreach (pu_query($db,'SELECT section FROM teaching_assignments WHERE instructor_id=?',[$instructor])->get_result()->fetch_all(MYSQLI_ASSOC) as $ta) {
+                if (student_in_quiz_section($person,(string)$ta['section'])) { $assigned=['student_name'=>$person['first_name'].' '.$person['last_name']]; break; }
+            }
+        }
     }
     $semester=pu_row($db,'SELECT semester_id FROM student_xp_semesters WHERE closed_at IS NULL ORDER BY semester_id DESC LIMIT 1 FOR UPDATE');
     if (!$semester) throw new RuntimeException('No active XP semester is available.',409);

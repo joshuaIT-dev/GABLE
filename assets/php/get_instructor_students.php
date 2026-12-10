@@ -100,6 +100,8 @@ try {
 
             s.block,
 
+            ta.section AS assigned_section,
+
 
             /*
             ------------------------------------------------------
@@ -158,31 +160,24 @@ try {
         ----------------------------------------------------------
         */
 
-        INNER JOIN teaching_assignments ta
-
+    INNER JOIN teaching_assignments ta
     ON ta.instructor_id = ?
-
-    AND ta.section COLLATE utf8mb4_general_ci =
+    AND REPLACE(UPPER(TRIM(ta.section)), ' ', '') COLLATE utf8mb4_general_ci =
         CONCAT(
-            s.program,
-            ' ',
+            CASE UPPER(TRIM(s.program))
+                WHEN 'BACHELOR OF SCIENCE IN INFORMATION TECHNOLOGY'   THEN 'BSIT'
+                WHEN 'BACHELOR OF SCIENCE IN COMPUTER SCIENCE'         THEN 'BSCS'
+                WHEN 'BACHELOR OF SCIENCE IN BUSINESS ADMINISTRATION'  THEN 'BSBA'
+                ELSE UPPER(TRIM(s.program))
+            END,
             s.year_level,
-            s.block
+            UPPER(s.block)
         ) COLLATE utf8mb4_general_ci
 
-
-        /*
-        ----------------------------------------------------------
-        | GET QUIZZES BELONGING TO THIS INSTRUCTOR
-        ----------------------------------------------------------
-        */
-
-        LEFT JOIN quizzes q
-
+LEFT JOIN quizzes q
     ON q.instructor_id = ?
-
-    AND q.section COLLATE utf8mb4_general_ci =
-        ta.section COLLATE utf8mb4_general_ci
+    AND REPLACE(UPPER(TRIM(q.section)), ' ', '') COLLATE utf8mb4_general_ci =
+        REPLACE(UPPER(TRIM(ta.section)), ' ', '') COLLATE utf8mb4_general_ci
 
 
         /*
@@ -216,7 +211,11 @@ try {
 
             s.year_level,
 
-            s.block
+            s.block,
+
+            s.block,
+
+            ta.section
 
 
         ORDER BY
@@ -350,9 +349,7 @@ try {
             | Example: BSIT 1A
             */
 
-            'section' =>
-
-                $section,
+            'section' => $row['assigned_section'],
 
 
             'score' =>

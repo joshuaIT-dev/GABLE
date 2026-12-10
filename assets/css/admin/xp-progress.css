@@ -1,0 +1,533 @@
+/* Learning analytics — uses your existing theme tokens; fallbacks match the navy default. */
+
+#xp-progress-root {
+    --xpp-accent: #a58bf5;
+    --xpp-surface: var(--public-card, #182b42);
+    --xpp-raised: var(--public-card-raised, #13243a);
+    --xpp-border: var(--public-card-border, #38516d);
+    --xpp-divider: var(--divider, #2b4059);
+    --xpp-text: var(--text, #eaf1fc);
+    --xpp-muted: var(--text-muted, #a6b9d0);
+    --xpp-control: var(--control-bg, #0c192b);
+    --xpp-control-bd: var(--control-border, #37516e);
+    --xpp-arrow: var(--arrow, rgba(255, 255, 255, .7));
+    --xpp-pass: #3ccf91;
+    --xpp-avg: #f0c04a;
+    --xpp-fail: #f26d7d;
+    --xpp-p0: #a58bf5;
+    --xpp-p1: #6aa8f5;
+    --xpp-p2: #f0a04a;
+    --xpp-p3: #3ccf91;
+    --xpp-p4: #ee7fb8;
+}
+
+html[data-theme="light"] #xp-progress-root {
+    --xpp-accent: #6a4fd6;
+    --xpp-pass: #1f9d6b;
+    --xpp-avg: #d9a514;
+    --xpp-fail: #d1384f;
+    --xpp-p0: #6a4fd6;
+    --xpp-p1: #2f7fd6;
+    --xpp-p2: #e08a1e;
+    --xpp-p3: #1f9d6b;
+    --xpp-p4: #c2418a;
+}
+
+html[data-theme="dark"] #xp-progress-root {
+    --xpp-accent: #a58bf5;
+}
+
+#xp-progress-root {
+    margin-bottom: 20px;
+    padding: 22px;
+    border-radius: 14px;
+    background: var(--xpp-surface);
+    border: 1px solid var(--xpp-border);
+    color: var(--xpp-text);
+}
+
+.xpp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.xpp-eyebrow {
+    display: block;
+    font-size: 10px;
+    letter-spacing: .12em;
+    color: var(--xpp-muted);
+    margin-bottom: 6px;
+}
+
+#xp-progress-root .xpp-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+
+#xp-progress-root .xpp-sub {
+    font-size: 12px;
+    margin: 0;
+}
+
+.xpp-pill {
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    color: var(--xpp-accent);
+    background: color-mix(in srgb, var(--xpp-accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--xpp-accent) 35%, transparent);
+}
+
+
+/* filters + search */
+
+.xpp-filters {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 14px;
+    background: var(--xpp-raised);
+    border: 1px solid var(--xpp-divider);
+    border-radius: 12px;
+}
+
+.xpp-top {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) minmax(180px, 1.1fr) minmax(240px, 2fr);
+    gap: 12px;
+    align-items: end;
+}
+
+.xpp-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--xpp-divider);
+}
+
+.xpp-select:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.xpp-f {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.xpp-f>span {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--xpp-muted);
+}
+
+.xpp-select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 36px 0 12px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--xpp-text);
+    background-color: var(--xpp-control);
+    border: 1px solid var(--xpp-control-bd);
+    border-radius: 9px;
+    text-overflow: ellipsis;
+    background-image: linear-gradient(45deg, transparent 50%, var(--xpp-arrow) 50%), linear-gradient(135deg, var(--xpp-arrow) 50%, transparent 50%);
+    background-position: calc(100% - 19px) 50%, calc(100% - 13px) 50%;
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+}
+
+.xpp-select option {
+    background: var(--xpp-surface);
+    color: var(--xpp-text);
+}
+
+.xpp-search {
+    position: relative;
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+}
+
+.xpp-search input {
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--xpp-text);
+    background: var(--xpp-control);
+    border: 1px solid var(--xpp-control-bd);
+    border-radius: 9px;
+}
+
+.xpp-search input::placeholder {
+    color: var(--xpp-muted);
+    opacity: .8;
+}
+
+.xpp-search button {
+    min-height: 42px;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    border-radius: 9px;
+    background: var(--xb-bg, #294b6d);
+    color: var(--xb-fg, #eff6ff);
+    border: 1px solid var(--xb-bd, #507ca5);
+}
+
+.xpp-search button:hover {
+    background: var(--xb-hover, #315a82);
+}
+
+.xpp-results {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    max-height: 280px;
+    overflow: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: var(--xpp-surface);
+    border: 1px solid var(--xpp-border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-elevated, 0 12px 30px #0006);
+}
+
+.xpp-results[hidden] {
+    display: none;
+}
+
+.xpp-results button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    padding: 8px 10px;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    color: var(--xpp-text);
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+}
+
+.xpp-results button:hover,
+.xpp-results button:focus-visible {
+    background: var(--surface-hover, rgba(127, 150, 180, .16));
+}
+
+.xpp-results strong {
+    font-size: 12px;
+}
+
+.xpp-results small {
+    font-size: 10px;
+    color: var(--xpp-muted);
+}
+
+.xpp-none {
+    padding: 10px;
+    font-size: 12px;
+    color: var(--xpp-muted);
+}
+
+.xpp-select:focus-visible,
+.xpp-search input:focus-visible,
+.xpp-search button:focus-visible,
+.xpp-retry:focus-visible {
+    outline: 2px solid var(--focus, #7eb3ff);
+    outline-offset: 2px;
+}
+
+
+/* stats + chart */
+
+.xpp-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.xpp-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 14px 16px;
+    background: var(--xpp-raised);
+    border: 1px solid var(--xpp-divider);
+    border-radius: 10px;
+}
+
+.xpp-k,
+.xpp-n {
+    font-size: 11px;
+    color: var(--xpp-muted);
+}
+
+.xpp-v {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--xpp-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.xpp-chart {
+    padding: 16px;
+    background: var(--xpp-raised);
+    border: 1px solid var(--xpp-divider);
+    border-radius: 10px;
+}
+
+.xpp-ctitle {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.xpp-plot {
+    overflow-x: auto;
+}
+
+.xpp-svg {
+    display: block;
+    width: 100%;
+    min-width: 460px;
+    height: auto;
+}
+
+.xpp-grid {
+    stroke: var(--xpp-divider);
+    stroke-width: 1;
+}
+
+.xpp-axis {
+    fill: var(--xpp-muted);
+    font-size: 10px;
+    font-family: inherit;
+}
+
+.xpp-val {
+    fill: var(--xpp-text);
+    font-size: 10px;
+    font-weight: 600;
+    font-family: inherit;
+}
+
+.xpp-line {
+    fill: none;
+    stroke: var(--xpp-accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.xpp-area {
+    fill: var(--xpp-accent);
+    fill-opacity: .12;
+}
+
+.xpp-dot {
+    fill: var(--xpp-raised);
+    stroke: var(--xpp-accent);
+    stroke-width: 2;
+}
+
+.xpp-bar {
+    fill: var(--xpp-accent);
+}
+
+.xpp-bar:hover {
+    fill-opacity: .8;
+}
+
+
+/* pie */
+
+.xpp-pie {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    padding: 8px 0;
+}
+
+.xpp-pie-svg {
+    width: 220px;
+    height: 220px;
+    flex: none;
+}
+
+.xpp-slice {
+    stroke: var(--xpp-raised);
+    stroke-width: 2;
+}
+
+svg .xpp-c-pass,
+i.xpp-c-pass {
+    fill: var(--xpp-pass);
+    background: var(--xpp-pass);
+}
+
+svg .xpp-c-avg,
+i.xpp-c-avg {
+    fill: var(--xpp-avg);
+    background: var(--xpp-avg);
+}
+
+svg .xpp-c-fail,
+i.xpp-c-fail {
+    fill: var(--xpp-fail);
+    background: var(--xpp-fail);
+}
+
+svg .xpp-c0,
+i.xpp-c0 {
+    fill: var(--xpp-p0);
+    background: var(--xpp-p0);
+}
+
+svg .xpp-c1,
+i.xpp-c1 {
+    fill: var(--xpp-p1);
+    background: var(--xpp-p1);
+}
+
+svg .xpp-c2,
+i.xpp-c2 {
+    fill: var(--xpp-p2);
+    background: var(--xpp-p2);
+}
+
+svg .xpp-c3,
+i.xpp-c3 {
+    fill: var(--xpp-p3);
+    background: var(--xpp-p3);
+}
+
+svg .xpp-c4,
+i.xpp-c4 {
+    fill: var(--xpp-p4);
+    background: var(--xpp-p4);
+}
+
+.xpp-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+    min-width: 180px;
+}
+
+.xpp-legend li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.xpp-legend i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex: none;
+}
+
+.xpp-legend span {
+    flex: 1;
+    color: var(--xpp-muted);
+}
+
+.xpp-legend b {
+    color: var(--xpp-text);
+}
+
+.xpp-nodata {
+    padding: 30px;
+    font-size: 13px;
+    color: var(--xpp-muted);
+}
+
+.xpp-empty {
+    padding: 44px 16px;
+    text-align: center;
+    font-size: 13px;
+    background: var(--xpp-raised);
+    border: 1px dashed var(--xpp-border);
+    border-radius: 10px;
+}
+
+.xpp-empty p {
+    margin: 0 0 10px;
+}
+
+.xpp-retry {
+    font: inherit;
+    font-size: 12px;
+    padding: 6px 12px;
+    cursor: pointer;
+    color: var(--xpp-text);
+    background: var(--xpp-surface);
+    border: 1px solid var(--xpp-border);
+    border-radius: 8px;
+}
+
+.xpp-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    font-size: 10px;
+    color: var(--xpp-muted);
+}
+
+@media (max-width: 980px) {
+    .xpp-top {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .xpp-search {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 640px) {
+    #xp-progress-root {
+        padding: 16px;
+    }
+    .xpp-top,
+    .xpp-stats {
+        grid-template-columns: 1fr;
+    }
+    .xpp-pie {
+        gap: 16px;
+    }
+}

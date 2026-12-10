@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/config.php';
 header('Content-Type: application/json; charset=utf-8');
+// get_admin_leaderboards.php - GABLE admin leaderboard service
+
 
 try {
     $conn = getConnection();
@@ -18,6 +20,7 @@ try {
             FROM student s
             LEFT JOIN current_student_xp sxp ON sxp.student_id=s.student_id
             LEFT JOIN student_reward_progress progress ON progress.student_id=s.student_id
+            
             LEFT JOIN (
                 SELECT student_id,
                        SUM(CASE WHEN status IN ('submitted','graded') THEN COALESCE(xp_earned,0) ELSE 0 END) AS xp,

@@ -1,5 +1,6 @@
 let studentSemesterCsrf = '';
 let studentSemesterExport = null;
+//student-semester.js - GABLE admin student semester controls
 
 document.addEventListener('DOMContentLoaded', () => {
   const host = document.getElementById('settings-controls');
@@ -49,6 +50,21 @@ async function studentSemesterLoad() {
     history.append(link);
   }
   if (!data.exports.length) history.textContent = 'No exports yet.';
+    try {
+    const res = await fetch('../assets/php/semester_close.php?as=admin', { credentials: 'same-origin', cache: 'no-store' });
+    const gate = await res.json();
+    const r = gate.success ? gate.request : null;
+    let note = document.getElementById('student-semester-gate');
+    if (!note) {
+      note = document.createElement('p'); note.id = 'student-semester-gate'; note.setAttribute('role', 'status');
+      document.getElementById('student-semester-current').after(note);
+    }
+    note.textContent = !r ? 'Before resetting, ask instructors to confirm that grades are final (Reports tab, Start new semester).'
+      : r.all_confirmed ? 'All instructors have confirmed that grades are final. You can continue.'
+      : `Waiting for instructors: ${r.confirmed} of ${r.total} have confirmed. The reset stays blocked until everyone confirms.`;
+    const label = document.getElementById('student-semester-label');
+    if (r && r.next_label && !label.value) { label.value = r.next_label; studentSemesterReady(); }
+  } catch (e) { /* the server enforces this check anyway */ }
 }
 async function studentSemesterDownload() {
   const button = document.getElementById('student-semester-export'); button.disabled = true;

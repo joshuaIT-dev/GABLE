@@ -25,6 +25,7 @@ header('Cache-Control: no-store');
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/powerup_service.php';
 require_once __DIR__ . '/platform_guard.php';
+require_once __DIR__ . '/semester_close_lock.php';
 platform_block_students_if_maintenance();
 
 const GRADE_BOOST_COST = 150;
@@ -104,6 +105,9 @@ try {
     }
 
     $quizId = (int)$sub['quiz_id'];
+    if (grades_locked_for_quiz($conn, $quizId)) {
+        throw new GradeBoostException('Grade boosts are closed because grades are finalized for this semester.', 423);
+    }
 
     $stmt = $conn->prepare('SELECT mode, questions FROM quizzes WHERE quiz_id = ? LIMIT 1');
     $stmt->bind_param('i', $quizId);

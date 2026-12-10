@@ -15,7 +15,7 @@ function instructorXPSource(type){
  tab.onclick=async()=>{
   window.switchTab('teaching-xp');tab.classList.add('active');panel.replaceChildren(el('span','YOUR TEACHING JOURNEY','syllabus-eyebrow'),el('h2','XP & Rewards'),el('p','Track your progress and see the source of every recorded reward.','syllabus-muted'));const status=el('p','Loading your rewards...','syllabus-status');status.setAttribute('role','status');panel.append(status);
   try{const response=await fetch('../assets/php/get_instructor.php',{credentials:'include',cache:'no-store'});const data=await response.json();if(!response.ok||!data.success)throw Error(data.message||'Unable to load rewards.');
-   const user=data.instructor,xp=Math.max(0,Number(user.teaching_xp)||0),{current,next}=instructorXPLevel(xp);
+   const user=data.instructor,xp=Math.max(0,Number(user.teaching_xp)||0),{current,next,levels}=instructorXPLevel(xp);
    const overview=el('section',undefined,'teaching-xp-overview');const stats=el('div',undefined,'teaching-xp-stats');for(const [value,caption] of [[xp.toLocaleString(),'Total Teaching XP'],['Level '+current.num+' · '+current.name,'Teaching rank, earned through XP'],[next?(next.xp-xp).toLocaleString():'—',next?'XP to next rank':'Highest rank reached'],[Number(user.monthly_teaching_xp).toLocaleString(),'XP recorded this month']]){const card=el('article',undefined,'syllabus-review');card.append(el('strong',value),el('p',caption));stats.append(card);}overview.append(stats);
    const progress=el('section',undefined,'syllabus-library teaching-xp-progress');progress.append(el('span','CURRENT TEACHING RANK','syllabus-eyebrow'),el('h3','Level '+current.num+' · '+current.name),el('p','Rank reached at '+current.xp.toLocaleString()+' Teaching XP.','syllabus-muted'));
    if(next){const target=el('p','Next rank: '+next.name+' at '+next.xp.toLocaleString()+' XP','teaching-xp-next');const bar=el('progress');bar.max=next.xp-current.xp;bar.value=xp-current.xp;bar.setAttribute('aria-label','Progress to '+next.name+' rank');progress.append(target,bar,el('p',xp.toLocaleString()+' / '+next.xp.toLocaleString()+' XP · '+(next.xp-xp).toLocaleString()+' XP remaining','syllabus-muted'));}else progress.append(el('p','You have reached the highest Teaching XP rank.','syllabus-muted'));
@@ -36,6 +36,6 @@ function instructorXPSource(type){
    filter.onchange=renderHistory;renderHistory();
    if(xp!==recorded)history.append(el('p','Unattributed balance difference: '+(xp-recorded).toLocaleString()+' XP. Starting balances or adjustments have no source record and are not assigned to Admin or System.','syllabus-muted'));
    history.append(el('p','Entries are totals per quiz and reward type. Alignment top-ups may be combined with the original award; the date is the recorded award date.','syllabus-help'));panel.append(history);status.textContent='';
-  }catch(error){status.textContent=error.message;}
+  }catch(error){console.error(error);status.textContent=error.message;}
  };
 })();

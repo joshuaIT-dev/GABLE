@@ -209,6 +209,62 @@ if (!function_exists('platform_defaults')) {
         }
     }
 
+    function student_section_code(array $s): string {
+    $program = strtoupper(trim($s['program'] ?? ''));
+    $ignored = ['OF', 'IN', 'AND', 'FOR'];
+    $code = '';
+    foreach (preg_split('/\s+/', $program) as $w) {
+        if ($w !== '' && !in_array($w, $ignored, true)) $code .= $w[0];
+    }
+    $year  = trim((string)($s['year_level'] ?? ''));
+    $block = preg_replace('/^SECTION\s+/i', '', strtoupper(trim($s['block'] ?? '')));
+    return $code . $year . $block;
+}
+
+function student_in_quiz_section(array $student, string $quizSection): bool {
+    $mine = strtolower(student_section_code($student));
+    foreach (explode(',', $quizSection) as $part) {
+        $part = strtolower(preg_replace('/^section\s+/i', '', trim($part)));
+        if ($part === $mine) return true;
+    }
+    return false;
+}
+
+if (!function_exists('student_section_code')) {
+    function student_section_code(array $s): string {
+        $program = strtoupper(trim((string)($s['program'] ?? '')));
+        $words = preg_split('/\s+/', $program, -1, PREG_SPLIT_NO_EMPTY);
+        if (count($words) > 1) {            // "Bachelor of Science in IT" -> initials; "BSIT" stays as is
+            $ignored = ['OF', 'IN', 'AND', 'FOR'];
+            $code = '';
+            foreach ($words as $w) if (!in_array($w, $ignored, true)) $code .= $w[0];
+        } else {
+            $code = $program;
+        }
+        $year  = trim((string)($s['year_level'] ?? ''));
+        $block = preg_replace('/^SECTION\s+/i', '', strtoupper(trim((string)($s['block'] ?? ''))));
+        return $code . $year . $block;
+    }
+}
+if (!function_exists('student_section_candidates')) {
+    function student_section_candidates(array $s): array {
+        $year  = trim((string)($s['year_level'] ?? ''));
+        $block = preg_replace('/^SECTION\s+/i', '', strtoupper(trim((string)($s['block'] ?? ''))));
+        $forms = [student_section_code($s), trim((string)($s['program'] ?? '')) . $year . $block];
+        return array_values(array_unique(array_map(fn($v) => preg_replace('/\s+/', '', mb_strtolower($v)), $forms)));
+    }
+}
+if (!function_exists('student_in_quiz_section')) {
+    function student_in_quiz_section(array $student, string $quizSection): bool {
+        $mine = student_section_candidates($student);
+        foreach (explode(',', $quizSection) as $part) {
+            $part = preg_replace('/\s+/', '', mb_strtolower(preg_replace('/^section\s+/i', '', trim($part))));
+            if ($part !== '' && in_array($part, $mine, true)) return true;
+        }
+        return false;
+    }
+}
+
     /**
      * Editing quizzes while Battle Royale Mode is OFF:
      *  - changing a quiz INTO Battle Royale is blocked

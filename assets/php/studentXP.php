@@ -13,6 +13,11 @@ try {
     $state=pu_sync($db,$student); $db->commit();
     echo json_encode(['success'=>true]+$state);
 } catch (Throwable $e) {
-    if (isset($db)) $db->rollback();
-    http_response_code(500); echo json_encode(['success'=>false,'message'=>'Could not load XP.']);
+    error_log('studentXP error: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Could not load XP.',
+        'debug'   => $e->getMessage()   // remove after debugging
+    ]);
 }

@@ -110,6 +110,9 @@ setInterval(() => {
 }, 30000);
 
 
+
+
+
 /* ── ANNOUNCEMENT HISTORY ───────────────────────────────────── */
 let announcementHistory = [];
 
@@ -2335,6 +2338,7 @@ async function removeQuiz(i, confirmation) {
 
 /* ── REPORTS ────────────────────────────────────────────────── */
 async function renderReports() {
+    loadAdminMood();
   const studentsEl = document.getElementById('top-students-list');
   const instructorsEl = document.getElementById('top-instr-list');
   const redemptionsEl = document.getElementById('redemption-list');
@@ -2433,6 +2437,470 @@ async function renderReports() {
     if (redemptionsEl) redemptionsEl.innerHTML = overviewPlaceholder('gift', 'Redemption report unavailable', `Report data could not be loaded. ${message}`);
   }
 }
+
+/* ── STUDENT MOOD CHECK-INS (admin) ─────────────────────────── */
+const AMOOD_COLORS = { 5: '#2f9461', 4: '#74a43c', 3: '#c99a1f', 2: '#d27a3c', 1: '#cc5a5a' };
+const AMOOD_LABELS = { 5: 'Very good', 4: 'Good', 3: 'Okay', 2: 'Bad', 1: 'Very bad' };
+const amoodState = {
+  data: null, close: null, req: 0, semester: '', college: '', section: '',
+  tab: 'sections', perPage: 10, page: { sec: 1, col: 1, flag: 1, ins: 1 }
+};
+
+(function amoodInjectCss() {
+  if (document.getElementById('amood-css')) return;
+  const css = document.createElement('style');
+  css.id = 'amood-css';
+  css.textContent = `
+  #admin-mood-card{margin-top:1.5rem;padding:1.4rem;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);transition:opacity .2s}
+  .amood-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+  .amood-title{margin:0 0 .2rem;font-size:1.2rem}
+  .amood-muted{font-size:.74rem;color:var(--text-muted)}
+  .amood-chip{padding:.2rem .65rem;border-radius:999px;font-size:.7rem;font-weight:700;background:rgba(47,148,97,.2);color:#5fd39a}
+  .amood-chip.past{background:rgba(255,255,255,.1);color:var(--text-muted)}
+  .amood-note{padding:.65rem .9rem;border-radius:12px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);font-size:.82rem;margin:.9rem 0}
+  .amood-toolbar{display:flex;gap:.75rem;flex-wrap:wrap;margin:1rem 0}
+  .amood-field{display:flex;flex-direction:column;gap:.3rem;font-size:.7rem;color:var(--text-muted);min-width:170px}
+  .amood-field select,.amood-input{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:.5rem .7rem;color:inherit;font:inherit;font-size:.82rem;color-scheme:dark}
+  .amood-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.75rem;margin-bottom:1rem}
+  .amood-tile{padding:.9rem 1rem;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+  .amood-tile b{display:flex;align-items:center;gap:.45rem;font-size:1.5rem;margin:.2rem 0}
+  .amood-corr{padding:.9rem 1rem;border-radius:14px;background:rgba(255,255,255,.03);margin-bottom:1rem}
+  .amood-sub{font-size:.8rem;font-weight:700;margin-bottom:.5rem}
+  .amood-corr-row{display:grid;grid-template-columns:minmax(150px,1.2fr) 2fr minmax(70px,auto);gap:.75rem;align-items:center;font-size:.82rem;padding:.3rem 0}
+  .amood-bar{height:8px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+  .amood-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c5cbf,#4f8ef7)}
+  .amood-tabs{display:flex;gap:.25rem;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:.9rem}
+  .amood-tab{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:.6rem .95rem;color:var(--text-muted);font:inherit;font-size:.86rem;cursor:pointer}
+  .amood-tab.active{color:inherit;font-weight:700;border-bottom-color:#a78bfa}
+  .amood-count{display:inline-block;min-width:1.4rem;padding:0 .4rem;margin-left:.3rem;border-radius:999px;background:rgba(255,255,255,.1);font-size:.7rem;text-align:center}
+  .amood-count.alert{background:#cc5a5a;color:#fff}
+  .amood-legend{display:flex;gap:.9rem;flex-wrap:wrap;margin-bottom:.7rem}
+  .amood-legend span{display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;color:var(--text-muted)}
+  .amood-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .amood-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:.8rem 1rem;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);margin-bottom:.55rem}
+  .amood-grow{flex:1;min-width:180px}
+  .amood-dist{display:flex;height:8px;border-radius:6px;overflow:hidden;margin-top:.45rem}
+  .amood-trend{display:flex;align-items:flex-end;gap:4px;height:34px}
+  .amood-trend i{width:10px;border-radius:3px;display:block}
+  .amood-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;background:linear-gradient(135deg,#4f8ef7,#7c5cbf);color:#fff;flex-shrink:0}
+  .amood-pill{display:inline-block;padding:.18rem .6rem;border-radius:999px;font-size:.7rem;font-weight:700}
+  .amood-pill.new,.amood-pill.warn{background:rgba(204,90,90,.2);color:#ff9a9a}
+  .amood-pill.contacted,.amood-pill.wait{background:rgba(245,158,11,.18);color:#f7c25b}
+  .amood-pill.referred{background:rgba(79,142,247,.2);color:#8db8ff}
+  .amood-pill.resolved,.amood-pill.ok{background:rgba(47,148,97,.2);color:#5fd39a}
+  .amood-faces{display:inline-flex;align-items:center;gap:.2rem}
+  .amood-actions{display:flex;gap:.5rem;flex-wrap:wrap;width:100%}
+  .amood-actions .amood-input{min-width:0}
+  .amood-pager{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-top:.8rem}
+  .amood-pages{display:flex;gap:.3rem;flex-wrap:wrap}
+  .amood-pg{min-width:34px;height:34px;padding:0 .5rem;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:.8rem;cursor:pointer}
+  .amood-pg:hover:not(:disabled){background:rgba(255,255,255,.12)}
+  .amood-pg.active{background:#7c5cbf;border-color:#7c5cbf;color:#fff;font-weight:700}
+  .amood-pg:disabled{opacity:.4;cursor:not-allowed}
+  .amood-pg.gap{border:0;background:none;cursor:default}
+  .amood-close{padding:1rem 1.1rem;border-radius:14px;border:1px solid rgba(124,92,191,.4);background:rgba(124,92,191,.1);margin:.9rem 0 1rem}
+  .amood-close-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  .amood-prog{height:10px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin:.7rem 0 .3rem}
+  .amood-prog i{display:block;height:100%;background:linear-gradient(90deg,#2f9461,#74a43c);transition:width .4s}
+  .amood-empty{padding:1.2rem 0;text-align:center;font-size:.85rem;color:var(--text-muted)}
+  @media (max-width:640px){.amood-corr-row{grid-template-columns:1fr}}`;
+  document.head.appendChild(css);
+})();
+
+function amoodFace(mood, size = 40) {
+  const color = AMOOD_COLORS[mood] || AMOOD_COLORS[3];
+  const eyes = `<circle cx="38" cy="42" r="3.6" fill="${color}" stroke="none"/><circle cx="62" cy="42" r="3.6" fill="${color}" stroke="none"/>`;
+  const faces = {
+    5: `<path d="M30 42 Q36 33 42 42"/><path d="M58 42 Q64 33 70 42"/><path d="M28 57 Q50 86 72 57 Z" fill="${color}" fill-opacity=".18"/>`,
+    4: `${eyes}<path d="M33 60 Q50 75 67 60"/>`,
+    3: `${eyes}<path d="M35 65 H65"/>`,
+    2: `${eyes}<path d="M35 71 Q50 58 65 71"/>`,
+    1: `<path d="M31 43 Q37 49 43 43"/><path d="M57 43 Q63 49 69 43"/><path d="M33 73 Q50 56 67 73"/>`
+  };
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="50" cy="50" r="42"/>${faces[mood] || faces[3]}</svg>`;
+}
+
+/* ----- pagination (numbered buttons, 10 per page) ----- */
+function amoodSlice(list, key) {
+  const per = amoodState.perPage;
+  const pages = Math.max(1, Math.ceil(list.length / per));
+  const page = Math.max(1, Math.min(amoodState.page[key], pages));
+  amoodState.page[key] = page;
+  const offset = (page - 1) * per;
+  return { rows: list.slice(offset, offset + per), page, pages, total: list.length, offset };
+}
+function amoodPageWindow(page, pages) {
+  const keep = [...new Set([1, pages, page - 1, page, page + 1])].filter(n => n >= 1 && n <= pages).sort((a, b) => a - b);
+  const out = [];
+  keep.forEach((n, i) => { if (i && n - keep[i - 1] > 1) out.push('…'); out.push(n); });
+  return out;
+}
+function amoodPager(key, p) {
+  if (!p.total) return '';
+  const first = p.offset + 1, last = Math.min(p.offset + amoodState.perPage, p.total);
+  const go = (label, target, aria, off) => `<button type="button" class="amood-pg" aria-label="${aria}" ${off ? 'disabled' : ''} onclick="amoodGo('${key}',${target})">${label}</button>`;
+  const nums = amoodPageWindow(p.page, p.pages).map(n => n === '…'
+    ? '<span class="amood-pg gap">…</span>'
+    : `<button type="button" class="amood-pg ${n === p.page ? 'active' : ''}" ${n === p.page ? 'aria-current="page"' : ''} onclick="amoodGo('${key}',${n})">${n}</button>`).join('');
+  return `<div class="amood-pager"><span class="amood-muted">Showing ${first}–${last} of ${p.total}</span>${p.pages > 1
+    ? `<div class="amood-pages">${go('«', 1, 'First page', p.page <= 1)}${go('‹', p.page - 1, 'Previous page', p.page <= 1)}${nums}${go('›', p.page + 1, 'Next page', p.page >= p.pages)}${go('»', p.pages, 'Last page', p.page >= p.pages)}</div>` : ''}</div>`;
+}
+function amoodGo(key, page) {
+  amoodState.page[key] = page;
+  if (key === 'ins') amoodRenderClose(); else amoodRenderTab();
+}
+
+/* ----- rows ----- */
+function amoodGroupRow(title, meta, g, minGroup, withTrend) {
+  const head = `<strong>${annEscape(title)}</strong>${meta ? ` <span class="amood-muted">${annEscape(meta)}</span>` : ''}`;
+  if (!g.responded) return `<div class="amood-row"><div class="amood-grow">${head}<div class="amood-muted">No check-ins yet • ${g.enrolled} enrolled</div></div></div>`;
+  if (g.hidden) return `<div class="amood-row"><div class="amood-grow">${head}<div class="amood-muted">Only ${g.responded} responded. Hidden until at least ${minGroup} respond, to protect privacy.</div></div></div>`;
+  const pct = g.enrolled ? Math.round(g.responded / g.enrolled * 100) : 0;
+  const dist = g.distribution ? `<div class="amood-dist">${[...g.distribution].map((c, i) => `<div title="${AMOOD_LABELS[i + 1]}: ${c}" style="flex:${c};background:${AMOOD_COLORS[i + 1]}"></div>`).reverse().join('')}</div>` : '';
+  const trend = withTrend && g.trend ? `<div class="amood-trend" title="Weekly average, last 4 weeks">${g.trend.map(t =>
+    `<i title="Week of ${t.week}: ${t.avg ?? 'no data'}" style="height:${t.avg ? Math.max(5, Math.round(t.avg / 5 * 32)) : 3}px;background:${t.avg ? AMOOD_COLORS[Math.round(t.avg)] : 'rgba(255,255,255,.2)'}"></i>`).join('')}</div>` : '';
+  return `<div class="amood-row">${amoodFace(Math.round(g.avg_mood), 42)}<div class="amood-grow">${head}
+    <div class="amood-muted">${g.avg_mood} / 5 average • ${g.responded} of ${g.enrolled} students (${pct}%)</div>${dist}</div>${trend}</div>`;
+}
+
+function amoodFlagRowHTML(f, editable) {
+  const initials = f.name.split(/\s+/).filter(Boolean).map(n => n[0]).slice(0, 2).join('').toUpperCase();
+  const faces = [...f.recent].reverse().map(m => `<span title="${AMOOD_LABELS[m]}">${amoodFace(m, 26)}</span>`).join('<span class="amood-muted">›</span>');
+  const opts = ['new', 'contacted', 'referred', 'resolved']
+    .map(s => `<option value="${s}" ${s === f.status ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('');
+  return `<div class="amood-row">
+    <div class="amood-avatar">${annEscape(initials)}</div>
+    <div class="amood-grow"><strong>${annEscape(f.name)}</strong> <span class="amood-muted">${annEscape(f.student_number)} • ${annEscape(f.section)} • ${annEscape(f.college)}</span>
+      <div class="amood-muted">Last check-in ${annEscape(String(f.last_at).slice(0, 16))}${f.email ? ' • ' + annEscape(f.email) : ''}</div></div>
+    <span class="amood-faces" title="Last three check-ins, oldest to newest">${faces}</span>
+    ${editable ? `<span class="amood-pill ${f.status}">${f.status}</span>
+    <div class="amood-actions">
+      <select id="amood-status-${f.student_id}" class="amood-input">${opts}</select>
+      <input id="amood-note-${f.student_id}" class="amood-input" style="flex:1;min-width:220px" maxlength="500" value="${annEscape(f.note || '')}" placeholder="Note (e.g. contacted by Guidance Office, Dec 8)">
+      <button type="button" class="btn-sm btn-sm-ok" onclick="saveAdminFollowup(${f.student_id}, this)">Save</button>
+    </div>` : ''}</div>`;
+}
+
+function amoodInstructorRow(i) {
+  const initials = i.name.split(/\s+/).filter(Boolean).map(n => n[0]).slice(0, 2).join('').toUpperCase();
+  const pill = i.confirmed_at ? `<span class="amood-pill ok">Confirmed ${annEscape(String(i.confirmed_at).slice(0, 10))}</span>`
+    : i.revoked ? '<span class="amood-pill warn">Needs re-confirmation</span>'
+    : '<span class="amood-pill wait">Waiting</span>';
+  const pend = i.pending > 0 ? `<span class="amood-pill warn">${i.pending} to grade</span>` : '';
+  return `<div class="amood-row"><div class="amood-avatar">${annEscape(initials)}</div>
+    <div class="amood-grow"><strong>${annEscape(i.name)}</strong><div class="amood-muted">${annEscape(i.college || '')} • ${i.subjects} subject${i.subjects === 1 ? '' : 's'}</div></div>${pend}${pill}</div>`;
+}
+
+/* ----- sections of the card ----- */
+function amoodTilesHTML(d) {
+  const o = d.overall, cur = d.semester.is_current;
+  const tile = (label, value, sub) => `<div class="amood-tile"><div class="amood-muted">${label}</div><b>${value}</b><div class="amood-muted">${sub}</div></div>`;
+  const avg = o.avg_hidden ? 'Hidden' : o.avg_mood ? `${amoodFace(Math.round(o.avg_mood), 30)}${o.avg_mood}/5` : '—';
+  return tile('Check-ins', Number(o.responses).toLocaleString(), 'this semester')
+    + tile('Average mood', avg, o.avg_hidden ? `fewer than ${d.min_group} responders` : 'selected group')
+    + tile('Participation', `${o.participation_pct}%`, `${o.students} of ${o.active_students} students`)
+    + tile(cur ? 'Need follow-up' : 'Were flagged', o.flagged_count, cur ? `${o.resolved_count} resolved` : 'during this semester');
+}
+
+function amoodCorrHTML(d) {
+  if (!d.correlation.length) return '';
+  return `<div class="amood-corr"><div class="amood-sub">Mood vs. quiz performance</div>${d.correlation.map(c =>
+    `<div class="amood-corr-row"><span>${c.label} <span class="amood-muted">(${c.students} students)</span></span>
+      <div class="amood-bar"><i style="width:${c.hidden ? 0 : c.avg_score}%"></i></div>
+      <strong>${c.hidden ? 'Not enough data' : c.avg_score + '% avg'}</strong></div>`).join('')}</div>`;
+}
+
+function amoodRenderTab() {
+  const d = amoodState.data, host = document.getElementById('amood-tabpanel');
+  if (!d || !host) return;
+  const t = amoodState.tab;
+  document.querySelectorAll('#admin-mood-card .amood-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  const legend = `<div class="amood-legend">${[5, 4, 3, 2, 1].map(m => `<span><i style="background:${AMOOD_COLORS[m]}"></i>${AMOOD_LABELS[m]}</span>`).join('')}</div>`;
+  let list, key, rowFn, empty, intro = legend;
+  if (t === 'colleges') {
+    key = 'col'; list = d.colleges; empty = 'No colleges match these filters.';
+    rowFn = c => amoodGroupRow(c.college, '', c, d.min_group, false);
+  } else if (t === 'followup') {
+    key = 'flag'; list = d.flagged; empty = 'No students are showing a run of low moods.';
+    rowFn = f => amoodFlagRowHTML(f, d.semester.is_current);
+    intro = '<div class="amood-muted" style="margin-bottom:.6rem">Students who reported feeling bad or very bad 3 check-ins in a row. Consider a private conversation or a guidance referral.</div>';
+  } else {
+    key = 'sec'; list = d.sections; empty = 'No sections match these filters.';
+    rowFn = s => amoodGroupRow(s.section, `${s.college} • ${s.program}`, s, d.min_group, true);
+  }
+  const p = amoodSlice(list, key);
+  host.innerHTML = intro + (p.rows.map(rowFn).join('') || `<div class="amood-empty">${empty}</div>`) + amoodPager(key, p);
+}
+function amoodSetTab(t) { amoodState.tab = t; amoodRenderTab(); }
+
+function amoodRenderClose() {
+  const host = document.getElementById('amood-close');
+  const d = amoodState.data, c = amoodState.close;
+  if (!host) return;
+  if (!d || !d.semester.is_current || !c) { host.innerHTML = ''; return; }
+  const r = c.request;
+  if (!r) {
+    host.innerHTML = `<div class="amood-close"><div class="amood-close-head"><div><strong>End of semester</strong>
+      <div class="amood-muted">Instructors must confirm their grades are final before a new semester can start.</div></div>
+      <button type="button" class="btn-secondary" onclick="amoodRequestClose()">Continue to semester reset</button></div></div>`;
+    return;
+  }
+  const pct = r.total ? Math.round(r.confirmed / r.total * 100) : 100;
+  const p = amoodSlice(r.instructors, 'ins');
+  const due = r.due_date ? `Confirm by ${annEscape(r.due_date)}${r.overdue ? ' <span class="amood-pill warn">Overdue</span>' : ''}` : 'No deadline set';
+  host.innerHTML = `<div class="amood-close">
+    <div class="amood-close-head"><div><strong>Waiting for instructors to finalize grades</strong>
+      <div class="amood-muted">Next semester: ${annEscape(r.next_label || 'not named')} • ${due}</div></div>
+      <div class="amood-actions" style="width:auto">
+        <button type="button" class="btn-secondary" onclick="amoodRemind()">Remind pending</button>
+        <button type="button" class="btn-secondary" onclick="amoodCancelRequest()">Cancel request</button>
+        <button type="button" class="btn-primary" ${r.all_confirmed ? '' : 'disabled title="Every instructor must confirm first"'} onclick="amoodStartSemester()">Start new semester</button>
+      </div></div>
+    <div class="amood-prog"><i style="width:${pct}%"></i></div>
+    <div class="amood-muted">${r.confirmed} of ${r.total} instructors confirmed${r.last_reminded_at ? ' • last reminder ' + annEscape(String(r.last_reminded_at).slice(0, 16)) : ''}</div>
+    <div style="margin-top:.8rem">${p.rows.map(amoodInstructorRow).join('') || '<div class="amood-empty">No instructors are required to confirm.</div>'}${amoodPager('ins', p)}</div></div>`;
+}
+
+function amoodFill(d) {
+  amoodState.data = d;
+  const $ = id => document.getElementById(id);
+  const day = v => String(v || '').slice(0, 10);
+  const sem = d.semester;
+
+  $('amood-semester').innerHTML = d.semesters.map(s => `<option value="${s.id}">${annEscape(s.label)}${s.ended_at ? '' : ' (current)'}</option>`).join('');
+  $('amood-semester').value = String(sem.id);
+  amoodState.semester = String(sem.id);
+
+  $('amood-college').innerHTML = '<option value="">All colleges</option>' + d.options.colleges.map(c => `<option value="${annEscape(c)}">${annEscape(c)}</option>`).join('');
+  $('amood-college').value = amoodState.college;
+  amoodState.college = $('amood-college').value;
+
+  const secOpts = d.options.sections.filter(s => !amoodState.college || s.college === amoodState.college);
+  $('amood-section').innerHTML = '<option value="">All sections</option>' + secOpts.map(s => `<option value="${annEscape(s.section)}">${annEscape(s.section)}</option>`).join('');
+  $('amood-section').value = amoodState.section;
+  amoodState.section = $('amood-section').value;
+
+  $('amood-meta').innerHTML = `<strong>${annEscape(sem.label)}</strong> • started ${day(sem.started_at)}${sem.ended_at ? ' • ended ' + day(sem.ended_at) : ''} • self-reported, not a diagnosis • groups under ${d.min_group} responders are hidden`;
+  const chip = $('amood-chip');
+  chip.textContent = sem.is_current ? 'Current semester' : 'Past semester';
+  chip.className = 'amood-chip' + (sem.is_current ? '' : ' past');
+
+  let note = '';
+  if (!sem.is_current) note = 'You are viewing a past semester. Follow-up changes are disabled.';
+  else if (sem.suggest_new) note = `This semester started on ${day(sem.started_at)} (${sem.days_running} days ago). If it has ended, use “Start new semester” so instructors can finalize grades and the analytics reset.`;
+  $('amood-banner').innerHTML = note ? `<div class="amood-note">${note}</div>` : '';
+
+  $('amood-tiles').innerHTML = amoodTilesHTML(d);
+  $('amood-corr').innerHTML = amoodCorrHTML(d);
+
+  const setCount = (id, n, alert) => {
+    const el = document.querySelector(`#amood-tab-${id} .amood-count`);
+    if (el) { el.textContent = n; el.classList.toggle('alert', !!alert && n > 0); }
+  };
+  setCount('sections', d.sections.length);
+  setCount('colleges', d.colleges.length);
+  setCount('followup', d.flagged.length, true);
+
+  amoodRenderClose();
+  amoodRenderTab();
+}
+
+function amoodShellHTML() {
+  return `<div class="amood-card"><div class="amood-head">
+      <div><h3 class="amood-title">Student mood check-ins</h3><div id="amood-meta" class="amood-muted"></div></div>
+      <span id="amood-chip" class="amood-chip"></span></div>
+    <div id="amood-banner"></div>
+    <div id="amood-close"></div>
+    <div class="amood-toolbar">
+      <label class="amood-field">Semester<select id="amood-semester" onchange="amoodOnFilter()"></select></label>
+      <label class="amood-field">College<select id="amood-college" onchange="amoodOnFilter('college')"></select></label>
+      <label class="amood-field">Section<select id="amood-section" onchange="amoodOnFilter()"></select></label>
+    </div>
+    <div id="amood-tiles" class="amood-tiles"><div class="amood-empty">Loading mood check-ins…</div></div>
+    <div id="amood-corr"></div>
+    <div class="amood-tabs" role="tablist">
+      <button type="button" class="amood-tab" id="amood-tab-sections" data-tab="sections" onclick="amoodSetTab('sections')">Sections<span class="amood-count">0</span></button>
+      <button type="button" class="amood-tab" id="amood-tab-colleges" data-tab="colleges" onclick="amoodSetTab('colleges')">Colleges<span class="amood-count">0</span></button>
+      <button type="button" class="amood-tab" id="amood-tab-followup" data-tab="followup" onclick="amoodSetTab('followup')">Follow-up<span class="amood-count">0</span></button>
+    </div>
+    <div id="amood-tabpanel"></div></div>`;
+}
+
+function amoodOnFilter(changed) {
+  amoodState.semester = document.getElementById('amood-semester').value;
+  amoodState.college  = document.getElementById('amood-college').value;
+  amoodState.section  = changed === 'college' ? '' : document.getElementById('amood-section').value;
+  amoodState.page = { sec: 1, col: 1, flag: 1, ins: 1 };
+  loadAdminMood();
+}
+
+async function loadAdminMood() {
+  const panel = document.getElementById('panel-reports');
+  if (!panel) return;
+  let card = document.getElementById('admin-mood-card');
+  if (!card) {
+    card = document.createElement('section');
+    card.id = 'admin-mood-card';
+    card.innerHTML = amoodShellHTML();
+    panel.appendChild(card);
+  }
+  amoodLoadClose();
+  const rid = ++amoodState.req;
+  card.style.opacity = '.65';
+  try {
+    const q = new URLSearchParams({ semester: amoodState.semester, college: amoodState.college, section: amoodState.section });
+    const res = await fetch('../assets/php/admin_mood.php?' + q, { credentials: 'same-origin', cache: 'no-store' });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || `Server error: ${res.status}`);
+    if (rid !== amoodState.req) return;
+    amoodFill(data);
+  } catch (err) {
+    console.error('Admin mood failed:', err);
+    if (rid === amoodState.req && !amoodState.data) {
+      document.getElementById('amood-tiles').innerHTML = `<div class="amood-empty">Could not load mood check-ins. ${annEscape(err.message)}</div>`;
+    }
+  } finally {
+    if (rid === amoodState.req) card.style.opacity = '';
+  }
+}
+
+/* ----- follow-ups ----- */
+async function saveAdminFollowup(studentId, btn) {
+  const status = document.getElementById(`amood-status-${studentId}`)?.value;
+  const note = document.getElementById(`amood-note-${studentId}`)?.value || '';
+  const f = amoodState.data?.flagged.find(x => x.student_id === studentId);
+  btn.disabled = true;
+  try {
+    const res = await fetch('../assets/php/admin_mood.php', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'update_followup', student_id: studentId, status, note })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || 'Could not save follow-up.');
+    showToast('✅', status === 'resolved' ? 'Marked as resolved.' : 'Follow-up saved.');
+    if (f) logActivity('💬', `Admin updated wellbeing follow-up for ${annEscape(f.name)}`);
+    await loadAdminMood();
+  } catch (err) {
+    console.error('Save follow-up failed:', err);
+    showToast('❌', err.message || 'Could not save follow-up.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ----- semester close workflow ----- */
+function amoodDialog({ title, text, fields = [], word = '', ok = 'Continue', tone = 'is-activate' }) {
+  return new Promise(resolve => {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'account-status-confirm ' + tone;
+    const inputs = fields.map(x => `<label for="amd-${x.id}">${annEscape(x.label)}</label>` + (x.type === 'textarea'
+      ? `<textarea id="amd-${x.id}" maxlength="${x.max || 500}" rows="3" placeholder="${annEscape(x.placeholder || '')}"></textarea>`
+      : `<input id="amd-${x.id}" type="${x.type || 'text'}" maxlength="${x.max || 100}" placeholder="${annEscape(x.placeholder || '')}" autocomplete="off">`)).join('');
+    dlg.innerHTML = `<form method="dialog"><h2></h2><p></p>${inputs}` +
+      (word ? `<label for="amd-word">Type <strong>${word}</strong> to continue</label><input id="amd-word" autocomplete="off" spellcheck="false">` : '') +
+      `<div class="account-status-actions"><button type="button" class="btn-secondary">Cancel</button><button type="submit" class="btn-primary"${word ? ' disabled' : ''}></button></div></form>`;
+    dlg.querySelector('h2').textContent = title;
+    dlg.querySelector('p').textContent = text || '';
+    const submit = dlg.querySelector('[type="submit"]');
+    submit.textContent = ok;
+    const wordEl = dlg.querySelector('#amd-word');
+    if (wordEl) wordEl.oninput = () => { submit.disabled = wordEl.value !== word; };
+    let result = null;
+    dlg.querySelector('[type="button"]').onclick = () => dlg.close();
+    dlg.querySelector('form').onsubmit = e => {
+      e.preventDefault();
+      if (word && wordEl.value !== word) return;
+      result = {};
+      fields.forEach(x => { result[x.id] = dlg.querySelector('#amd-' + x.id).value.trim(); });
+      dlg.close('ok');
+    };
+    dlg.onclose = () => { dlg.remove(); resolve(result); };
+    document.body.append(dlg);
+    dlg.showModal();
+    (dlg.querySelector('input,textarea') || submit).focus();
+  });
+}
+
+async function amoodClosePost(body) {
+  const res = await fetch('../assets/php/semester_close.php', {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) throw new Error(data.message || 'Request failed.');
+  return data;
+}
+
+async function amoodLoadClose() {
+  try {
+    const res = await fetch('../assets/php/semester_close.php?as=admin', { credentials: 'same-origin', cache: 'no-store' });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || `Server error: ${res.status}`);
+    amoodState.close = data;
+    amoodRenderClose();
+  } catch (err) {
+    console.error('Semester close status failed:', err);
+  }
+}
+
+async function amoodRequestClose() {
+  const v = await amoodDialog({
+    title: 'Ask instructors to finalize grades',
+    text: 'Every active instructor with teaching assignments will be notified and must confirm that their students’ grades are final. You can start the new semester once everyone has confirmed.',
+    fields: [
+      { id: 'next', label: 'Next semester name', placeholder: 'e.g. 2nd Semester 2026-2027', max: 60 },
+      { id: 'due', label: 'Confirm by (optional)', type: 'date' },
+      { id: 'msg', label: 'Message to instructors (optional)', type: 'textarea', max: 500 }
+    ],
+    ok: 'Send request'
+  });
+  if (!v) return;
+  try {
+    const out = await amoodClosePost({ action: 'request_close', next_label: v.next, due_date: v.due, message: v.msg });
+    showToast('✅', `Request sent to ${out.required} instructor${out.required === 1 ? '' : 's'}.`);
+    logActivity('📣', 'Admin asked instructors to finalize grades for the semester close');
+    await amoodLoadClose();
+  } catch (err) {
+    showToast('❌', err.message || 'Could not send the request.');
+  }
+}
+
+async function amoodRemind() {
+  try {
+    await amoodClosePost({ action: 'remind' });
+    showToast('✅', 'Reminder sent to instructors who have not confirmed.');
+    await amoodLoadClose();
+  } catch (err) { showToast('❌', err.message || 'Could not send the reminder.'); }
+}
+
+async function amoodCancelRequest() {
+  const v = await amoodDialog({
+    title: 'Cancel the request?',
+    text: 'Instructors will no longer be asked to confirm. Confirmations given so far will be discarded.',
+    ok: 'Cancel request', tone: 'is-deactivate'
+  });
+  if (!v) return;
+  try {
+    await amoodClosePost({ action: 'cancel' });
+    showToast('✅', 'Request cancelled.');
+    await amoodLoadClose();
+  } catch (err) { showToast('❌', err.message || 'Could not cancel the request.'); }
+}
+
+function amoodStartSemester() {
+  switchTab('settings');
+  const button = [...document.querySelectorAll('.settings-navigation button')]
+    .find(b => (b.getAttribute('onclick') || '').includes("'controls'"));
+  showAdminSettingsSection('controls', button || null);
+  document.querySelector('.semester-control')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Keep the progress list fresh while a request is open and Reports is showing.
+setInterval(() => {
+  if (!document.hidden && amoodState.close?.request
+      && document.getElementById('panel-reports')?.classList.contains('active')) amoodLoadClose();
+}, 30000);
 
 /* ── SETTINGS + ANNOUNCEMENT HISTORY ───────────────────────── */
 function renderSettingsExtras() {
@@ -2661,7 +3129,7 @@ function onSectionChange(el) {
 }
 
 function adminDetails(entries){return '<dl class="admin-detail-grid">'+entries.map(([label,value])=>'<div><dt>'+lbEscape(label)+'</dt><dd>'+lbEscape(value==null||value===''?'Not specified':String(value))+'</dd></div>').join('')+'</dl>';}
-function viewInstructor(i){const r=instructors[i];if(!r)return;document.getElementById('instructor-view-content').innerHTML='<h2>'+lbEscape(r.name)+'</h2><span class="teaching-rank" data-rank="'+lbEscape(r.grade||'')+'">'+lbEscape(r.grade||'Not ranked')+'</span><p class="admin-dialog-subtitle">Instructor account & teaching record</p>'+adminDetails([['Email',r.email],['College',r.college],['Program',r.program],['Teaching XP',r.teaching_exp??r.xp??0],['Grade',r.grade],['Status',r.status],['Course alignment',r.course_alignment==null?'Not evaluated':r.course_alignment+'%']]);openModal('modal-view-instr');}
+function viewInstructor(i){const r=instructors[i];if(!r)return;document.getElementById('instructor-view-content').innerHTML='<h2>'+lbEscape(r.name)+'</h2><p class="admin-dialog-subtitle">Instructor account & teaching record</p>'+adminDetails([['Email',r.email],['College',r.college],['Program',r.program],['Teaching XP',r.teaching_exp??r.xp??0],['Grade',r.grade],['Status',r.status],['Course alignment',r.course_alignment==null?'Not evaluated':r.course_alignment+'%']]);openModal('modal-view-instr');}
 
 function openInstructorGrade(instructorIndex) {
 

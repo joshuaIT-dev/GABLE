@@ -1078,6 +1078,38 @@ async function resolveFlag(flagId) {
 
 }
 
+/* ── TEACHING HISTORY (instructor) ── */
+async function loadTeachingHistory() {
+  const panel = document.getElementById('panel-leaderboard');
+  if (!panel) return;
+  let card = document.getElementById('teaching-history-card');
+  if (!card) {
+    card = document.createElement('section');
+    card.id = 'teaching-history-card';
+    card.style.cssText = 'margin-top:1.5rem;padding:1.25rem;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)';
+    panel.appendChild(card);
+  }
+  const chip = t => `<span style="padding:.25rem .7rem;border-radius:999px;background:rgba(255,255,255,.08);font-size:.78rem">${t}</span>`;
+  const head = '<h3 style="margin:0 0 .25rem">Teaching history</h3><div style="font-size:.74rem;opacity:.7;margin-bottom:.8rem">Your level and ranks at the end of each past semester.</div>';
+  try {
+    const res = await fetch('../assets/php/get_instructor_semester_history.php', { credentials: 'same-origin', cache: 'no-store' });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || 'Could not load history.');
+    card.innerHTML = head + (data.semesters.length ? data.semesters.map(s => `<details style="border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:.7rem .9rem;margin-bottom:.6rem">
+      <summary style="cursor:pointer;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap"><strong>${escapeHtml(s.label)}</strong>
+        <span>Level ${Number(s.level_num)} · ${escapeHtml(s.level_name)} · ${Number(s.teaching_exp).toLocaleString()} XP</span></summary>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem">
+        ${chip(`Rank ${escapeHtml(s.grade || 'Not ranked')}`)}
+        ${chip(s.course_alignment == null ? 'Alignment not evaluated' : `Course alignment ${Number(s.course_alignment)}%`)}
+        ${chip(`Overall: #${s.rank_overall} of ${s.overall_total}`)}
+        ${chip(`College: #${s.rank_college} of ${s.college_total}`)}</div></details>`).join('')
+      : '<p style="opacity:.75;margin:0">Your results will appear here after your first semester ends.</p>');
+  } catch (err) {
+    console.error('Teaching history failed:', err);
+    card.innerHTML = head + '<p style="opacity:.75">Could not load your history right now.</p>';
+  }
+}
+
 
 function switchTab(tab) {
 
@@ -1132,6 +1164,7 @@ function switchTab(tab) {
 }
 
     if (tab === 'leaderboard') {
+        loadTeachingHistory();
         renderInstrLeaderboard();
     }
 
@@ -9922,6 +9955,169 @@ if (overallEl) {
     ['analytics-year-badge','analytics-section-year-badge'].forEach(id => { const el = byId(id); if (el) el.textContent = yearLabel; });
 }
 
+/* ═══════════ SEMESTER CLOSE: CONFIRM GRADES ARE FINAL ═══════════ */
+const semClose = { req: null };
+
+function scRoot() {
+  let host = document.getElementById('semclose-host');
+  if (host) return host.shadowRoot;
+  host = document.createElement('div');
+  host.id = 'semclose-host';
+  host.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147482000';
+  const root = host.attachShadow({ mode: 'open' });
+  root.innerHTML = `<style>
+    *{box-sizing:border-box}
+    button{font:inherit;cursor:pointer}
+    .banner{pointer-events:auto;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:min(660px,calc(100vw - 24px));padding:12px 16px;border-radius:16px;background:#fff7e6;color:#4a3300;border:1px solid #f0c36a;box-shadow:0 10px 30px rgba(0,0,0,.25);font-family:inherit;font-size:14px}
+    .banner.late{background:#fdecec;border-color:#e59a9a;color:#5a1414}
+    .banner[hidden],.overlay[hidden]{display:none}
+    .banner.ok{background:#e9f6ee;border-color:#9fd3b2;color:#14391f}
+    .banner strong{display:block}
+    .banner .sub{font-size:12px;opacity:.85}
+    .primary{background:#264d3b;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:700;white-space:nowrap}
+    .primary:disabled{opacity:.4;cursor:not-allowed}
+    .ghost{background:none;border:1px solid #c9cfcb;border-radius:12px;padding:10px 16px;color:#33413a}
+    .overlay{pointer-events:auto;position:fixed;inset:0;background:rgba(20,30,25,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit}
+    .card{background:#fff;color:#1d2b24;border-radius:24px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+    .eyebrow{font-size:12px;letter-spacing:.14em;font-weight:700;color:#3f6b55;text-transform:uppercase}
+    h2{font-size:24px;margin:6px 0 10px}
+    p{margin:0 0 12px;color:#4d5a53;line-height:1.5}
+    .msg{background:#f3f6f4;border-radius:12px;padding:10px 14px;margin-bottom:12px;white-space:pre-wrap}
+    .due{font-size:13px;color:#6b756f;margin-bottom:12px}.due.late{color:#b42318;font-weight:700}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+    .stat{background:#f9f9f6;border:1px solid #ecece6;border-radius:14px;padding:12px;font-size:13px}
+    .stat b{display:block;font-size:24px}
+    .stat.bad{background:#fdecec;border-color:#f0c0c0}
+    .warn{background:#fdecec;color:#7a1c1c;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+    label.check{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:14px}
+    .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+    .err{color:#b42318;font-size:13px;margin-top:8px}
+  </style><div class="banner" hidden></div><div class="overlay" hidden></div>`;
+  document.body.appendChild(host);
+  return root;
+}
+
+async function loadSemesterClose(autoOpen = true) {
+  try {
+    const res = await fetch('../assets/php/semester_close.php?as=instructor', { credentials: 'same-origin', cache: 'no-store' });
+    const data = await res.json();
+    if (!res.ok || !data.success) return;
+    semClose.req = data.request;
+    renderSemesterCloseBanner();
+    const r = data.request;
+    if (autoOpen && r && !r.confirmed) {
+      // Pop up once per browser session for each request, reminder and withdrawal.
+      const key = `semclose_seen_${r.id}_${r.last_reminded_at || ''}_${r.revoked ? 'r' : ''}`;
+      let seen = false;
+      try { seen = !!sessionStorage.getItem(key); if (!seen) sessionStorage.setItem(key, '1'); } catch (e) {}
+      if (!seen) openSemesterCloseDialog();
+    }
+  } catch (err) {
+    console.error('Semester close status failed:', err);
+  }
+}
+
+function renderSemesterCloseBanner() {
+  const root = scRoot(), b = root.querySelector('.banner'), r = semClose.req;
+  if (!r) { b.hidden = true; return; }
+  b.hidden = false;
+  if (r.confirmed) {
+    b.className = 'banner ok';
+    b.innerHTML = `<div style="flex:1"><strong>Grades confirmed for ${escapeHtml(r.semester_label)}</strong>
+      <div class="sub">Grading, quiz edits and new quiz attempts are locked until the new semester starts.</div></div>
+      <button type="button" class="ghost">Withdraw</button>`;
+    b.querySelector('button').onclick = openSemesterWithdrawDialog;
+    return;
+  }
+  const line = r.revoked ? 'New submissions arrived that need grading. Please grade them and confirm again.'
+    : r.pending > 0 ? `${r.pending} submission${r.pending > 1 ? 's' : ''} still need grading before you can confirm.`
+    : 'The administration is waiting for you to confirm that your students’ grades are final.';
+  b.className = 'banner' + (r.overdue ? ' late' : '');
+  b.innerHTML = `<div style="flex:1"><strong>${r.overdue ? 'Overdue: ' : 'Action needed: '}finalize grades for ${escapeHtml(r.semester_label)}</strong>
+    <div class="sub">${line}${r.due_date ? ' Due ' + escapeHtml(r.due_date) + '.' : ''}</div></div>
+    <button type="button" class="primary">Review &amp; confirm</button>`;
+  b.querySelector('button').onclick = openSemesterCloseDialog;
+}
+
+function openSemesterWithdrawDialog() {
+  const r = semClose.req;
+  if (!r || !r.confirmed) return;
+  const o = scRoot().querySelector('.overlay');
+  o.hidden = false;
+  o.innerHTML = `<div class="card" role="dialog" aria-modal="true">
+    <div class="eyebrow">Semester close</div><h2>Withdraw your confirmation?</h2>
+    <p>You will be able to change grades and quizzes again, and the administration will see that you have not confirmed. Confirm again when you are done.</p>
+    <div class="err" id="sw-err" hidden></div>
+    <div class="row"><button type="button" class="ghost" id="sw-cancel">Keep it confirmed</button>
+      <button type="button" class="primary" id="sw-ok">Withdraw</button></div></div>`;
+  o.querySelector('#sw-cancel').onclick = () => { o.hidden = true; };
+  o.querySelector('#sw-ok').onclick = async () => {
+    const btn = o.querySelector('#sw-ok'), err = o.querySelector('#sw-err');
+    btn.disabled = true; err.hidden = true;
+    try {
+      const res = await fetch('../assets/php/semester_close.php', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'withdraw', request_id: r.id })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Could not withdraw.');
+      o.hidden = true;
+      await loadSemesterClose(false);
+    } catch (e) {
+      err.textContent = e.message || 'Could not withdraw.'; err.hidden = false; btn.disabled = false;
+    }
+  };
+}
+
+function openSemesterCloseDialog() {
+  const r = semClose.req;
+  if (!r || r.confirmed) return;
+  const o = scRoot().querySelector('.overlay');
+  o.hidden = false;
+  o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="sc-title">
+    <div class="eyebrow">Semester close</div>
+    <h2 id="sc-title">Finalize your students’ grades</h2>
+    <p>The administration is ready to move to ${r.next_label ? escapeHtml(r.next_label) : 'the next semester'}. Please make sure every grade for <strong>${escapeHtml(r.semester_label)}</strong> is final before confirming.</p>
+    ${r.message ? `<div class="msg">${escapeHtml(r.message)}</div>` : ''}
+    ${r.due_date ? `<div class="due ${r.overdue ? 'late' : ''}">${r.overdue ? 'Overdue. It was due on' : 'Please confirm by'} ${escapeHtml(r.due_date)}</div>` : ''}
+    <div class="stats"><div class="stat"><span>Graded submissions</span><b>${r.graded}</b></div>
+      <div class="stat ${r.pending > 0 ? 'bad' : ''}"><span>Waiting for grading</span><b>${r.pending}</b></div></div>
+    ${r.revoked ? '<div class="warn">Your earlier confirmation was withdrawn because new submissions need grading.</div>' : ''}
+    ${r.pending > 0 ? `<div class="warn">You still have ${r.pending} submission${r.pending > 1 ? 's' : ''} waiting for grading. Grade them first, then confirm.</div>` : ''}
+    <label class="check"><input type="checkbox" id="sc-check" ${r.pending > 0 ? 'disabled' : ''}><span>I confirm that all grades for my students this semester are final. Grading and quiz changes will be locked until the new semester starts.</span></label>    <div class="err" id="sc-err" hidden></div>
+    <div class="row"><button type="button" class="ghost" id="sc-close">Not yet</button>
+      ${r.pending > 0 ? '<button type="button" class="ghost" id="sc-refresh">Check again</button>' : ''}
+      <button type="button" class="primary" id="sc-confirm" disabled>Confirm grades are final</button></div></div>`;
+
+  const check = o.querySelector('#sc-check'), btn = o.querySelector('#sc-confirm'), err = o.querySelector('#sc-err');
+  check.onchange = () => { btn.disabled = !check.checked; };
+  o.querySelector('#sc-close').onclick = () => { o.hidden = true; };
+  const refresh = o.querySelector('#sc-refresh');
+  if (refresh) refresh.onclick = async () => { await loadSemesterClose(false); openSemesterCloseDialog(); };
+  btn.onclick = async () => {
+    btn.disabled = true; btn.textContent = 'Confirming…'; err.hidden = true;
+    try {
+      const res = await fetch('../assets/php/semester_close.php', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'confirm', request_id: r.id })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Could not confirm.');
+      o.querySelector('.card').innerHTML = `<div class="eyebrow">Semester close</div><h2>Thank you</h2>
+                <p>The administration has been told that your grades are final. You can withdraw your confirmation from the banner if you need to make a change.</p>
+        <div class="row"><button type="button" class="primary" id="sc-done">Close</button></div>`;
+      o.querySelector('#sc-done').onclick = () => { o.hidden = true; };
+      await loadSemesterClose(false);
+    } catch (e) {
+      err.textContent = e.message || 'Could not confirm.'; err.hidden = false;
+      btn.disabled = false; btn.textContent = 'Confirm grades are final';
+      await loadSemesterClose(false);
+    }
+  };
+  check.focus();
+}
 
 /* ── INIT ───────────────────────────────────────────────────── */
 
@@ -9940,6 +10136,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadQuizzes();
     await loadInstructorFlags();
     await loadInstructorQuizNotifications();
+    await loadSemesterClose();
 
     /* Initialize the instructor XP popup */
 if (document.readyState === 'loading') {
@@ -9965,3 +10162,4 @@ if (document.readyState === 'loading') {
 });
 
 setInterval(() => { if (!document.hidden) loadInstructorQuizNotifications(); }, 30000);
+setInterval(() => { if (!document.hidden) loadSemesterClose(); }, 30000);

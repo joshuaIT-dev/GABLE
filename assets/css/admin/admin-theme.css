@@ -1,0 +1,933 @@
+/* ═══ Admin theme: light + dark. "current" is left to the base CSS. ═══ */
+
+
+/* ── Tokens ── */
+
+html[data-theme="light"] body.admin-portal {
+    --nav-tab-text: #667085;
+    --nav-tab-hover-bg: #f1f5f9;
+    --nav-tab-hover-text: #172033;
+    --nav-tab-active-bg: #e8eef7;
+    --nav-tab-active-text: #172033;
+    --nav-tab-active-border: #cbd5e1;
+    --text: #172033;
+    --text-muted: #667085;
+    --bg-card: #fff;
+    --bg-card-border: #dfe5ee;
+    --purple-light: #6741a5;
+    --blue: #315f9d;
+    --gold: #8a6416;
+    --green: #18734d;
+    --pink-light: #a12b63;
+    --act-bg: #244a73;
+    --act-hover: #315f91;
+    --act-bd: #3b6593;
+    --danger-bg: #b42332;
+    --danger-hover: #941d2a;
+    --focus: #315f91;
+    --focus-ring: rgba(49, 95, 145, .18);
+    --arrow: rgba(23, 32, 51, .65);
+    --track: #dfe5ee;
+    --toggle-off: #c5cdd9;
+    --overlay: rgba(16, 24, 40, .45);
+    --logout: #b42332;
+    --ok-fg: #17643f;
+    --ok-bg: #e7f5ed;
+    --ok-bd: #b8dec8;
+    --warn-fg: #765510;
+    --warn-bg: #fbf3df;
+    --warn-bd: #e8d49c;
+    --bad-fg: #923c43;
+    --bad-bg: #fae9ea;
+    --bad-bd: #ecc2c5;
+    --info-fg: #234f7d;
+    --info-bg: #e8f1fb;
+    --info-bd: #b5cbe3;
+    --neu-fg: #475467;
+    --neu-bg: #eef2f6;
+    --neu-bd: #d6dde8;
+}
+
+html[data-theme="dark"] body.admin-portal {
+    --nav-tab-text: #b2b5bc;
+    --nav-tab-hover-bg: #2a2d33;
+    --nav-tab-hover-text: #f4f4f5;
+    --nav-tab-active-bg: #343944;
+    --nav-tab-active-text: #ffffff;
+    --nav-tab-active-border: #4b5563;
+    --text: #f4f4f5;
+    --text-muted: #b2b5bc;
+    --bg-card: #1b1d21;
+    --bg-card-border: #383c43;
+    --purple-light: #c4adf0;
+    --blue: #9bc2fa;
+    --gold: #e8c779;
+    --green: #87d4b5;
+    --pink-light: #f4a7d0;
+    --act-bg: #244a73;
+    --act-hover: #315f91;
+    --act-bd: #3b6593;
+    --danger-bg: #b42332;
+    --danger-hover: #941d2a;
+    --focus: #7eb3ff;
+    --focus-ring: rgba(126, 179, 255, .22);
+    --arrow: rgba(255, 255, 255, .7);
+    --track: rgba(255, 255, 255, .12);
+    --toggle-off: #4a4e56;
+    --overlay: rgba(0, 0, 0, .68);
+    --logout: #ff8a94;
+    --ok-fg: #a7e3c7;
+    --ok-bg: #18362c;
+    --ok-bd: #396b56;
+    --warn-fg: #f0d49a;
+    --warn-bg: #342d20;
+    --warn-bd: #705a31;
+    --bad-fg: #f1b4b4;
+    --bad-bg: #3b252d;
+    --bad-bd: #71434d;
+    --info-fg: #c9e1fb;
+    --info-bg: #284967;
+    --info-bd: #567da3;
+    --neu-fg: #b2b5bc;
+    --neu-bg: #24272c;
+    --neu-bd: #454951;
+}
+
+
+/* ── Rules shared by light + dark ── */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal {
+    background: var(--bg-deep);
+    background-image: var(--page-grid, none);
+    color: var(--text);
+    .bg-blobs {
+        display: none;
+    }
+    /* Navbar */
+    .navbar {
+        background: var(--navbar-bg);
+        border-color: var(--divider);
+        color: var(--text);
+        backdrop-filter: blur(16px);
+    }
+    .nav-brand {
+        color: var(--text);
+    }
+    .brand-wordmark {
+        color: var(--text);
+        -webkit-text-fill-color: currentColor;
+    }
+    .brand-wordmark small {
+        color: var(--text-muted);
+        -webkit-text-fill-color: currentColor;
+    }
+    .brand-mark {
+        background: var(--info-bg);
+        border-color: var(--info-bd);
+        color: var(--info-fg);
+        -webkit-text-fill-color: currentColor;
+    }
+    .nav-tab {
+        color: var(--nav-tab-text) !important;
+        background: transparent !important;
+        border: 1px solid transparent;
+        transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+    .nav-tab:hover {
+        color: var(--nav-tab-hover-text) !important;
+        background: var(--nav-tab-hover-bg) !important;
+    }
+    .nav-tab.active {
+        color: var(--nav-tab-active-text) !important;
+        background: var(--nav-tab-active-bg) !important;
+        border-color: var(--nav-tab-active-border) !important;
+    }
+    .theme-mount {
+        display: flex;
+        align-items: center;
+        margin-right: .5rem;
+    }
+    .theme-toggle-group {
+        border-color: var(--control-border);
+    }
+    .profile-badge {
+        background: var(--public-card-raised);
+        border-color: var(--control-border);
+        color: var(--text);
+    }
+    .profile-info strong {
+        color: var(--text);
+    }
+    .profile-info span,
+    .profile-chevron {
+        color: var(--text-muted);
+    }
+    .a-avatar,
+    .admin-account-avatar,
+    .u-avatar {
+        color: #fff;
+        -webkit-text-fill-color: #fff;
+    }
+    .a-avatar {
+        background: var(--act-bg);
+    }
+    .btn-logout,
+    .btn-logout> :is(svg, .lucide) {
+        color: var(--logout) !important;
+        stroke: var(--logout) !important;
+    }
+    .btn-logout:hover {
+        background: var(--bad-bg) !important;
+    }
+    .admin-opening-alerts>summary {
+        color: var(--text-muted);
+        background: transparent;
+        border-color: var(--control-border);
+    }
+    .admin-opening-alerts>summary:hover,
+    .admin-opening-alerts[open]>summary {
+        color: var(--text);
+        background: var(--surface-hover);
+    }
+    .admin-opening-alerts>section {
+        background: var(--public-card);
+        border: 1px solid var(--public-card-border);
+        color: var(--text);
+        box-shadow: var(--shadow-elevated);
+    }
+    .admin-opening-alerts :is(p, small) {
+        color: var(--text-muted);
+    }
+    /* Cards, tables, settings surfaces */
+     :is(.ov-card, .a-card, .a-table, .setting-group, .configuration-card, .ann-form, .ann-hist-row, .admin-assignment-card) {
+        background: var(--public-card);
+        border-color: var(--public-card-border);
+        color: var(--text);
+        box-shadow: var(--shadow-card);
+    }
+     :is(.ann-form, .ann-hist-row, .configuration-effect, .admin-detail-note, .admin-assignment-card, .setting-group) {
+        background: var(--public-card-raised);
+        box-shadow: none;
+    }
+    .configuration-effect,
+    .admin-detail-note {
+        border: 1px solid var(--divider);
+        color: var(--text-muted);
+    }
+     :is(.ov-sub, .u-id, .cell-muted, .sg-desc, .empty-state, .overview-placeholder, .configuration-intro, .configuration-status, .admin-dialog-subtitle, .admin-account-caption, .toggle-label, .flagged-info p) {
+        color: var(--text-muted);
+    }
+    .admin-eyebrow {
+        color: var(--blue);
+    }
+    .a-table-head {
+        background: var(--public-card-raised);
+        color: var(--text-muted);
+    }
+    .a-table-row {
+        border-top-color: var(--divider);
+    }
+    .a-table-row:hover {
+        background: var(--surface-hover);
+    }
+    .xp-cell {
+        color: var(--gold);
+    }
+    .score-cell {
+        color: var(--green);
+    }
+    .prog-track,
+    .analytics-progress-track {
+        background: var(--track);
+    }
+    .admin-detail-grid dt {
+        color: var(--text-muted);
+    }
+    .admin-detail-grid dd {
+        color: var(--text);
+    }
+    .admin-pagination {
+        color: var(--text-muted);
+    }
+    /* Divider lines hardcoded as white inline styles in admin.js */
+    [style*="rgba(255,255,255,.06)"] {
+        border-bottom-color: var(--divider) !important;
+    }
+    /* Leaderboard */
+    .lb-header-row {
+        background: var(--public-card-raised);
+        color: var(--text-muted);
+        border-color: var(--divider);
+    }
+    .lb-row {
+        background: var(--public-card);
+        border-color: var(--divider);
+        color: var(--text);
+    }
+    .lb-row:hover {
+        background: var(--surface-hover);
+    }
+    .lb-row-gold {
+        background: color-mix(in srgb, #d9a514 12%, var(--public-card));
+    }
+    .lb-row-silver {
+        background: color-mix(in srgb, #8a99ad 12%, var(--public-card));
+    }
+    .lb-row-bronze {
+        background: color-mix(in srgb, #b8692e 12%, var(--public-card));
+    }
+    .lb-rank {
+        color: var(--text);
+    }
+    /* Status + grade badges */
+    .sb-active,
+    .gb-a {
+        color: var(--ok-fg);
+        background: var(--ok-bg);
+        border-color: var(--ok-bd);
+    }
+    .sb-pending,
+    .gb-c {
+        color: var(--warn-fg);
+        background: var(--warn-bg);
+        border-color: var(--warn-bd);
+    }
+    .sb-flagged,
+    .gb-f {
+        color: var(--bad-fg);
+        background: var(--bad-bg);
+        border-color: var(--bad-bd);
+    }
+    .gb-b {
+        color: var(--info-fg);
+        background: var(--info-bg);
+        border-color: var(--info-bd);
+    }
+    .sb-inactive {
+        color: var(--neu-fg);
+        background: var(--neu-bg);
+        border-color: var(--neu-bd);
+    }
+    /* Flagged quiz card */
+    .flagged-card {
+        background: var(--bad-bg);
+        border-color: var(--bad-bd);
+    }
+    .flagged-icon {
+        background: transparent;
+        border-color: var(--bad-bd);
+    }
+    .flagged-info h4 {
+        color: var(--text);
+    }
+    /* Search, selects, inputs */
+     :is(.a-search, .a-select, .ann-form input, .ann-form select, .ann-form textarea, .modal input, .modal select, .modal textarea, .admin-assignment-select, .form-input, .section-select) {
+        background-color: var(--control-bg);
+        border-color: var(--control-border);
+        color: var(--text);
+    }
+    .a-search input {
+        color: var(--text);
+    }
+     :is(.a-search input, .ann-form input, .ann-form textarea, .modal input, .modal textarea)::placeholder {
+        color: var(--text-muted);
+        opacity: .75;
+    }
+     :is(.a-select, .ann-form select, .modal select, .section-select) option {
+        background: var(--public-card);
+        color: var(--text);
+    }
+    .modal select {
+        background-image: linear-gradient(45deg, transparent 50%, var(--arrow) 50%), linear-gradient(135deg, var(--arrow) 50%, transparent 50%);
+    }
+     :is(.ann-form, .modal) :is(input, select, textarea):focus {
+        background-color: var(--control-bg);
+        border-color: var(--focus);
+        box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+    .ann-form label,
+    .modal label {
+        color: var(--text);
+    }
+    /* Buttons */
+     :is(.btn-primary, .btn-sm-view, .btn-confirm-ok) {
+        background: var(--act-bg) !important;
+        color: #fff !important;
+        border: 1px solid var(--act-bd) !important;
+        box-shadow: none !important;
+    }
+     :is(.btn-primary, .btn-sm-view, .btn-confirm-ok):hover:not(:disabled) {
+        background: var(--act-hover) !important;
+        opacity: 1;
+    }
+     :is(.btn-danger-full, .btn-confirm-del) {
+        background: var(--danger-bg) !important;
+        color: #fff !important;
+        border: 1px solid var(--danger-bg) !important;
+    }
+     :is(.btn-danger-full, .btn-confirm-del):hover:not(:disabled) {
+        background: var(--danger-hover) !important;
+        opacity: 1;
+    }
+     :is(.btn-secondary, .btn-confirm-cancel, .btn-sm:not([class*="btn-sm-"])) {
+        background: var(--public-card-raised);
+        border: 1px solid var(--control-border);
+        color: var(--text);
+    }
+     :is(.btn-secondary, .btn-confirm-cancel):hover {
+        background: var(--surface-strong);
+    }
+    .btn-sm-ok {
+        color: var(--ok-fg);
+        background: var(--ok-bg);
+        border-color: var(--ok-bd);
+    }
+    .btn-sm-warn {
+        color: var(--warn-fg);
+        background: var(--warn-bg);
+        border-color: var(--warn-bd);
+    }
+    .btn-sm-danger {
+        color: var(--bad-fg);
+        background: var(--bad-bg);
+        border-color: var(--bad-bd);
+    }
+     :is(.btn-primary, .btn-danger-full, .btn-sm):disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+    .fpill {
+        background: var(--public-card-raised);
+        border-color: var(--control-border);
+        color: var(--text-muted);
+    }
+    .fpill:hover,
+    .fpill.active {
+        background: var(--info-bg);
+        border-color: var(--info-bd);
+        color: var(--info-fg);
+    }
+    .toggle:not(.on) {
+        background: var(--toggle-off);
+    }
+    .settings-navigation button {
+        background: var(--public-card-raised);
+        border: 1px solid var(--control-border);
+        color: var(--text-muted);
+    }
+    .settings-navigation button.active {
+        background: var(--act-bg);
+        border-color: var(--act-bd);
+        color: #fff;
+    }
+    /* Modals, confirm, toast, dialogs */
+    .modal-overlay,
+    .confirm-overlay {
+        background: var(--overlay);
+    }
+     :is(.modal, .confirm-box, .toast, .account-status-confirm, .admin-account-dialog) {
+        background: var(--public-card);
+        border-color: var(--public-card-border);
+        color: var(--text);
+        box-shadow: var(--shadow-elevated);
+    }
+    .modal h2,
+    .modal h3,
+    .confirm-box h3,
+    .account-status-confirm h2 {
+        color: var(--text);
+    }
+    .confirm-box p {
+        color: var(--text-muted);
+    }
+    .modal-close {
+        background: var(--surface-strong);
+        color: var(--text);
+    }
+    .modal-close:hover {
+        background: var(--surface-hover);
+    }
+    .modal .modal-footer,
+    .admin-account-footer {
+        border-top-color: var(--divider);
+    }
+    .admin-account-header {
+        border-color: var(--divider);
+    }
+    .account-status-confirm::backdrop {
+        background: var(--overlay);
+    }
+    /* Syllabi + Quiz Alignment (injected by syllabus.js) */
+    .syllabus-panel {
+        --sy-surface: var(--public-card);
+        --sy-line: var(--public-card-border);
+        --sy-muted: var(--text-muted);
+        color: var(--text);
+    }
+    .syllabus-panel :is(h1, h2, h3, h4, p, label, summary, strong, li, dt, dd, td, th) {
+        color: var(--text);
+    }
+    .syllabus-panel :is(.syllabus-muted, .syllabus-help) {
+        color: var(--text-muted);
+    }
+    .syllabus-panel :is(.syllabus-upload, .syllabus-library, .syllabus-review, .syllabus-tiers, .syllabus-notices, .syllabus-status, .syllabus-finding, .alignment-question, .alignment-source, .syllabus-source-text) {
+        background: var(--public-card);
+        border-color: var(--public-card-border);
+        color: var(--text);
+    }
+    .syllabus-panel :is(input, select, textarea) {
+        background: var(--control-bg);
+        border-color: var(--control-border);
+        color: var(--text);
+    }
+    .syllabus-panel :is(button, a).syllabus-primary,
+    .syllabus-panel :is(button, a).syllabus-secondary {
+        background: var(--act-bg) !important;
+        border: 1px solid var(--act-bd) !important;
+        color: #fff !important;
+    }
+    .syllabus-panel .syllabus-badge {
+        color: var(--neu-fg);
+        background: var(--neu-bg);
+        border-color: var(--neu-bd);
+    }
+    .syllabus-panel .syllabus-badge.is-approved {
+        color: var(--ok-fg);
+        background: var(--ok-bg);
+        border-color: var(--ok-bd);
+    }
+    .syllabus-panel :is(.syllabus-badge.is-review, .syllabus-badge.is-stale, .syllabus-badge.is-missing, .syllabus-badge.is-revision_requested) {
+        color: var(--warn-fg);
+        background: var(--warn-bg);
+        border-color: var(--warn-bd);
+    }
+    .syllabus-panel .syllabus-badge.is-failed {
+        color: var(--bad-fg);
+        background: var(--bad-bg);
+        border-color: var(--bad-bd);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+     ::view-transition-group(*),
+     ::view-transition-old(*),
+     ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is( .filter-row, #leaderboard-content, .admin-filter-bar) {
+    background: var(--public-card) !important;
+    border: 1px solid var(--public-card-border) !important;
+    box-shadow: var(--shadow-card);
+    color: var(--text);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #leaderboard-content .empty-state {
+    color: var(--text-muted);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .syllabus-panel :is(div, section, form):has(> select):not(:has(> input)) {
+    background: var(--public-card) !important;
+    border: 1px solid var(--public-card-border) !important;
+    box-shadow: var(--shadow-card);
+}
+
+
+/* ADMIN EMPTY STATE - THEME SUPPORT */
+
+.admin-portal .empty-state {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--bg-card-border);
+}
+
+
+/* Heading banners + Reports cards: force theme surfaces */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is( #panel-overview .admin-page-heading, #panel-overview .overview-heading, #panel-reports > .section-title, #panel-reports > .section-title *, #panel-reports .a-card) {
+    background: var(--public-card) !important;
+    background-image: none !important;
+    border-color: var(--public-card-border) !important;
+    color: var(--text) !important;
+}
+
+
+/* Banners get a raised look and a border */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is( #panel-overview .admin-page-heading, #panel-reports > .section-title) {
+    background: var(--public-card-raised) !important;
+    border: 1px solid var(--public-card-border) !important;
+    box-shadow: var(--shadow-card) !important;
+}
+
+
+/* Children of the banner should not draw their own box */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #panel-reports>.section-title * {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+
+/* Text inside the Reports cards */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #panel-reports .a-card-title {
+    color: var(--text) !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #panel-reports .a-card [id$="-caption"] {
+    color: var(--text-muted) !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #panel-reports .prog-track {
+    background: var(--track) !important;
+}
+
+
+/* ═══ Popups: modals, dialogs, confirm, bell dropdown ═══ */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is( .modal, .confirm-box, .toast, dialog, .account-status-confirm, .admin-account-dialog, .admin-opening-alerts > section, .alignment-review-dialog, .syllabus-document-dialog, .notif-dropdown, .modal-overlay > div) {
+    background: var(--public-card) !important;
+    background-image: none !important;
+    border: 1px solid var(--public-card-border) !important;
+    color: var(--text) !important;
+    box-shadow: var(--shadow-elevated) !important;
+}
+
+
+/* Headers / footers inside popups */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is( .admin-account-header, .admin-account-footer, .modal-footer, .alignment-dialog-heading) {
+    background: var(--public-card-raised) !important;
+    border-color: var(--divider) !important;
+}
+
+
+/* Text inside popups */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.modal, .confirm-box, dialog, .admin-account-dialog, .admin-opening-alerts > section) :is(h1, h2, h3, h4, label, strong, dt, dd, legend) {
+    color: var(--text) !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.modal, .confirm-box, dialog, .admin-account-dialog, .admin-opening-alerts > section) :is(p, small, .admin-dialog-subtitle, .admin-account-caption) {
+    color: var(--text-muted) !important;
+}
+
+
+/* Inputs, selects, textareas inside popups */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.modal, dialog, .admin-account-dialog) :is(input, select, textarea) {
+    background-color: var(--control-bg) !important;
+    border-color: var(--control-border) !important;
+    color: var(--text) !important;
+}
+
+
+/* Inner boxes and inline-styled notes (e.g. the Grade reminder) */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.modal, dialog) :is(.admin-detail-note, .ann-form, .admin-assignment-card, [style*="rgba(59,130,246"], [style*="rgba(255,255,255,.0"]) {
+    background: var(--public-card-raised) !important;
+    border-color: var(--public-card-border) !important;
+    color: var(--text) !important;
+}
+
+
+/* Close button + secondary buttons */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.modal-close) {
+    background: var(--surface-strong) !important;
+    color: var(--text) !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.modal, dialog, .confirm-box) :is(.btn-secondary, .btn-confirm-cancel) {
+    background: var(--public-card-raised) !important;
+    border: 1px solid var(--control-border) !important;
+    color: var(--text) !important;
+}
+
+
+/* Dim layer behind popups */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.modal-overlay, .confirm-overlay) {
+    background: var(--overlay) !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   FIXES: workspace.css hardcodes navy colours (and some ID selectors)
+   that out-rank the light/dark rules above. Every rule here restates
+   those surfaces with theme tokens. "current" is untouched.
+   Selectors that workspace.css writes with an #id repeat that #id so
+   they win on specificity without needing !important.
+   ═══════════════════════════════════════════════════════════════════ */
+
+
+/* ── Navbar bits ── */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .nav-brand .brand-wordmark {
+    background: transparent !important;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .nav-account {
+    border-left-color: var(--divider);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .btn-logout,
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .btn-logout:hover {
+    border-color: var(--bad-bd);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #admin-opening-count:not([hidden]) {
+    border-color: var(--bg-deep);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #admin-opening-list article {
+    border-top-color: var(--divider);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #admin-opening-list article span {
+    color: var(--text-muted);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .admin-account-avatar {
+    background: var(--act-bg);
+    border-color: var(--act-bd);
+    color: #fff;
+}
+
+
+/* ── Overview / leaderboard / modal bits ── */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .ov-icon {
+    background: var(--info-bg);
+    color: var(--info-fg);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .lb-row-top {
+    background: var(--public-card-raised);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .modal-close {
+    border-color: var(--control-border);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .admin-warning-icon {
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .admin-detail-grid>div {
+    background: var(--public-card-raised);
+    border-color: var(--public-card-border);
+}
+
+
+/* ── Assignment dialog ── */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.admin-instructor-assignment-label, .admin-assignment-field-label) {
+    color: var(--text);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .admin-assignment-hint {
+    color: var(--text-muted);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .admin-assignment-sections {
+    border-left-color: var(--info-bd);
+}
+
+
+/* ── Syllabus person cards ── */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .syllabus-person:hover {
+    background: var(--surface-hover);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .syllabus-person[aria-pressed="true"] {
+    background: var(--info-bg);
+    border-color: var(--info-bd);
+    box-shadow: inset 0 0 0 1px var(--info-bd);
+}
+
+
+/* ── Semester report card ── */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #semreport-card {
+    background: var(--public-card-raised);
+    border-color: var(--public-card-border);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #semreport-card .semrep-generate-btn,
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-generate-btn {
+    background: var(--act-bg);
+    color: #fff;
+    border-color: var(--act-bd);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-section-chip {
+    background: var(--public-card);
+    border-color: var(--public-card-border);
+    color: var(--text-muted);
+}
+
+
+/* ── Settings panel (all written with #settings-controls in workspace.css) ── */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #settings-controls .a-card {
+    background: var(--public-card);
+    border-color: var(--public-card-border);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #settings-controls .sg-desc {
+    color: var(--text-muted);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.settings-heading p, .settings-card-header p) {
+    color: var(--text-muted);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .settings-card-header {
+    border-bottom-color: var(--divider);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .configuration-card footer {
+    border-top-color: var(--divider);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .configuration-status {
+    color: var(--ok-fg);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .configuration-effect {
+    background: var(--public-card-raised);
+    border-color: var(--divider);
+    color: var(--text-muted);
+}
+
+
+/* Toggles: off-state + knob follow the theme; the green "on" state works in both */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #settings-controls button.toggle:not(.on),
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #settings-controls .configuration-card button.toggle:not(.on) {
+    background: var(--toggle-off);
+    border-color: var(--control-border);
+    box-shadow: none;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #settings-controls button.toggle:not(.on):after,
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #settings-controls .configuration-card button.toggle:not(.on)::after {
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal #settings-controls .configuration-card button.toggle:focus-visible {
+    outline-color: var(--focus);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   LIGHT/DARK READABILITY: overview numbers + icons were washed out
+   ═══════════════════════════════════════════════════════════════════ */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .ov-val {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+    font-weight: 800;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .ov-label {
+    color: var(--text) !important;
+    opacity: 1;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .ov-sub {
+    color: var(--text-muted) !important;
+    opacity: 1;
+}
+
+
+/* Icon colours follow the same token as each card's number */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .overview-stats .ov-card .ov-icon {
+    background: transparent;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .overview-stats .ov-card:nth-child(1) .ov-icon {
+    color: var(--purple-light);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .overview-stats .ov-card:nth-child(2) .ov-icon {
+    color: var(--blue);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .overview-stats .ov-card:nth-child(3) .ov-icon {
+    color: var(--green);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .overview-stats .ov-card:nth-child(4) .ov-icon {
+    color: var(--gold);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .overview-stats .ov-card .ov-icon :is(svg, i, .lucide) {
+    color: inherit !important;
+    stroke: currentColor !important;
+    opacity: 1 !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   LIGHT/DARK TEXT SAFETY NET (stronger pass)
+   Sets the colour itself with !important so no stylesheet loaded
+   earlier can leave pale text behind.
+   ═══════════════════════════════════════════════════════════════════ */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .overview-stats .ov-card:nth-child(1) .ov-val {
+    color: var(--purple-light) !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .overview-stats .ov-card:nth-child(2) .ov-val {
+    color: var(--blue) !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .overview-stats .ov-card:nth-child(3) .ov-val {
+    color: var(--green) !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .overview-stats .ov-card:nth-child(4) .ov-val {
+    color: var(--gold) !important;
+}
+
+
+/* Headings, titles and body text in every panel */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.main h1, .main h2, .main h3, .main h4, .section-title, .a-card-title, .u-name, .sg-title, .admin-page-heading h1, .overview-heading h1, .cell, .lb-name, .a-table-row, .toggle-label) {
+    color: var(--text) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1;
+}
+
+
+/* Secondary text */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.main p, .a-table-head, .a-table-head *, .u-id, .cell-muted, .sg-desc, .ov-sub, .admin-page-heading p, .overview-heading p, .empty-state, .configuration-intro) {
+    color: var(--text-muted) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1;
+}
+
+
+/* Any inline-styled pale text (white / near-white written in admin.js or the HTML) */
+
+html[data-theme="light"] body.admin-portal :is([style*="color:#fff"], [style*="color: #fff"], [style*="color:white"], [style*="color: white"], [style*="color:rgba(255"], [style*="color: rgba(255"], [style*="color:#e"], [style*="color: #e"], [style*="color:#f"], [style*="color: #f"]) {
+    color: var(--text) !important;
+    -webkit-text-fill-color: currentColor !important;
+}

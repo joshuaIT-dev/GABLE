@@ -1,5 +1,5 @@
 <?php
-// Call mutations inside a transaction after locking the student's row.
+// Call mutations inside a transaction after locking the student's row.(THIS IS POWERUP SERVICE)
 function pu_query(mysqli $db, string $sql, array $params = []): mysqli_stmt {
     $stmt = $db->prepare($sql);
     if ($params) $stmt->bind_param(str_repeat('s', count($params)), ...$params);
@@ -23,7 +23,13 @@ function pu_levels(): array {
     ];
 }
 function pu_balance(mysqli $db, int $student): array {
-    return array_map('intval',pu_row($db,'SELECT xp,earned_xp,bonus_xp,spent_xp,semester_xp FROM current_student_xp WHERE student_id=?',[$student]));
+    $row = pu_row(
+        $db,
+        'SELECT xp, earned_xp, bonus_xp, spent_xp, semester_xp
+         FROM current_student_xp WHERE student_id = ?',
+        [$student]
+    );
+    return array_map('intval', $row ?: ['xp' => 0, 'earned_xp' => 0, 'bonus_xp' => 0, 'spent_xp' => 0, 'semester_xp' => 0]);
 }
 function pu_sync(mysqli $db, int $student): array {
     pu_query($db, 'INSERT IGNORE INTO student_reward_progress(student_id) VALUES (?)', [$student]);
@@ -82,8 +88,11 @@ function pu_award(mysqli $db,int $student,int $submission,int $base): int {
     return $final;
 }
 function pu_quiz(mysqli $db,int $student,int $quiz): array {
-    $q=pu_row($db,"SELECT q.* FROM quizzes q JOIN student s ON s.student_id=? WHERE q.quiz_id=? AND q.status='active' AND LOWER(TRIM(q.section)) COLLATE utf8mb4_unicode_ci=LOWER(CONCAT(TRIM(s.program),' ',s.year_level,TRIM(s.block))) COLLATE utf8mb4_unicode_ci",[$student,$quiz]);
-    if (!$q) throw new RuntimeException('Quiz unavailable for your section.',403);
+    $person=pu_row($db,'SELECT program,year_level,block FROM student WHERE student_id=?',[$student]);
+    $q=pu_row($db,"SELECT * FROM quizzes WHERE quiz_id=? AND status='active'",[$quiz]);
+    if (!$person || !$q || !student_in_quiz_section($person,(string)$q['section'])) {
+        throw new RuntimeException('Quiz unavailable for your section.',403);
+    }
     if (!platform_setting_enabled($db,'platform_battle_royale_enabled') && platform_is_battle_royale($q['quiz_type'])) throw new RuntimeException('Battle Royale is disabled.',403);
     $q['questions']=json_decode($q['questions'],true) ?: [];
     $attempt=pu_row($db,'SELECT snapshot_json FROM student_quiz_attempts WHERE student_id=? AND quiz_id=?',[$student,$quiz]);

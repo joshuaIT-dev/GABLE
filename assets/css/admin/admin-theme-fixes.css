@@ -1,0 +1,263 @@
+/* admin-theme-fixes.css — load AFTER admin-theme.css.
+   1) Dropdown arrows: the arrow gradients had no size, so they filled the whole
+      select (grey box with big triangles). Sizing them fixes every modal select
+      (Send Announcement, AI Draft, Add User, Add Instructor).
+   2) AI Draft Assistant text/panel colours for light + dark.
+   3) "+ Add User" / "+ Add Instructor" and modal action buttons. */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.modal, .ann-form) select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background-color: var(--control-bg) !important;
+    background-image: linear-gradient(45deg, transparent 50%, var(--arrow) 50%), linear-gradient(135deg, var(--arrow) 50%, transparent 50%) !important;
+    background-position: calc(100% - 19px) 50%, calc(100% - 13px) 50% !important;
+    background-size: 6px 6px, 6px 6px !important;
+    background-repeat: no-repeat !important;
+    padding-right: 36px !important;
+    color: var(--text) !important;
+    border: 1px solid var(--control-border) !important;
+    text-overflow: ellipsis;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.modal, .ann-form) select:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+
+/* AI Draft Assistant (class names in anndraft.css contain "draft") */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .modal [class*="draft" i]:not(button, select, input) {
+    border-color: var(--info-bd);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .modal [class*="draft" i] :is(h3, h4, strong, label, span, p, small, div):not(button *, button) {
+    color: var(--text) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .modal [class*="draft" i] :is(small, p, span, div):is([class*="hint" i], [class*="sub" i], [class*="note" i], [class*="desc" i]):not(button *) {
+    color: var(--text-muted) !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .modal [class*="draft" i] :is(input, select, textarea) {
+    background-color: var(--control-bg) !important;
+    color: var(--text) !important;
+    border-color: var(--control-border) !important;
+}
+
+html:is([data-theme="dark"]) body.admin-portal .modal [class*="draft" i]:not(button, select, input, [class*="draft" i] *) {
+    background: color-mix(in srgb, var(--info-bg) 55%, var(--public-card)) !important;
+}
+
+
+/* Generate Draft keeps white text on its purple button */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .modal [class*="draft" i] button,
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .modal [class*="draft" i] button * {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+}
+
+
+/* Page-heading and modal action buttons (Add User, Add Instructor, Add, Send) */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.admin-page-heading, .modal-footer) :is(.btn-primary, .btn-secondary),
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(#panel-users, #panel-instructors) .btn-primary {
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1 !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.admin-page-heading, .modal-footer) .btn-primary,
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(#panel-users, #panel-instructors) .btn-primary {
+    background: var(--act-bg) !important;
+    border: 1px solid var(--act-bd) !important;
+    color: #fff !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal :is(.admin-page-heading, .modal-footer) .btn-primary:hover:not(:disabled) {
+    background: var(--act-hover) !important;
+}
+
+
+/* Add User / Add Instructor modal text that uses inline styles */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .modal :is([style*="color:var(--text-muted)"], [style*="color: var(--text-muted)"]) {
+    color: var(--text-muted) !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   BUTTONS THAT CHANGE WITH THE MODE
+   same soft blue tint as the active Students/Instructors/Colleges pill in every mode
+   (own variables, so avatars and other uses of --act-bg are untouched)
+   ═══════════════════════════════════════════════════════════════════ */
+
+html:is([data-theme="current"], :not([data-theme])) body.admin-portal {
+    --xb-bg: #294b6d;
+    --xb-hover: #315a82;
+    --xb-bd: #507ca5;
+    --xb-fg: #eff6ff;
+}
+
+
+/* navy default */
+
+html[data-theme="light"] body.admin-portal {
+    --xb-bg: #e8f1fb;
+    --xb-hover: #dae8f8;
+    --xb-bd: #b5cbe3;
+    --xb-fg: #234f7d;
+}
+
+
+/* light: pale blue tint */
+
+html[data-theme="dark"] body.admin-portal {
+    --xb-bg: #284967;
+    --xb-hover: #315a80;
+    --xb-bd: #567da3;
+    --xb-fg: #c9e1fb;
+}
+
+
+/* dark: steel-blue tint */
+
+html:is([data-theme="light"], [data-theme="dark"], [data-theme="current"], :not([data-theme])) body.admin-portal :is(.btn-primary, .btn-sm-view, .btn-confirm-ok, .semrep-generate-btn, .settings-navigation button.active),
+html:is([data-theme="light"], [data-theme="dark"], [data-theme="current"], :not([data-theme])) body.admin-portal .syllabus-panel :is(button, a).syllabus-primary,
+html:is([data-theme="light"], [data-theme="dark"], [data-theme="current"], :not([data-theme])) body.admin-portal .syllabus-panel :is(button, a).syllabus-secondary,
+html:is([data-theme="light"], [data-theme="dark"], [data-theme="current"], :not([data-theme])) body.admin-portal :is(.admin-page-heading, .modal-footer, #panel-users, #panel-instructors) .btn-primary {
+    background: var(--xb-bg) !important;
+    border: 1px solid var(--xb-bd) !important;
+    color: var(--xb-fg) !important;
+    -webkit-text-fill-color: var(--xb-fg) !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"], [data-theme="current"], :not([data-theme])) body.admin-portal :is(.btn-primary, .btn-sm-view, .btn-confirm-ok, .semrep-generate-btn):hover:not(:disabled),
+html:is([data-theme="light"], [data-theme="dark"], [data-theme="current"], :not([data-theme])) body.admin-portal .syllabus-panel :is(button, a).syllabus-primary:hover:not(:disabled),
+html:is([data-theme="light"], [data-theme="dark"], [data-theme="current"], :not([data-theme])) body.admin-portal :is(.admin-page-heading, .modal-footer, #panel-users, #panel-instructors) .btn-primary:hover:not(:disabled) {
+    background: var(--xb-hover) !important;
+}
+
+
+/* icons/emoji inside those buttons follow the button text colour */
+
+html:is([data-theme="light"], [data-theme="dark"], [data-theme="current"], :not([data-theme])) body.admin-portal :is(.btn-primary, .semrep-generate-btn) :is(svg, i, span) {
+    color: inherit !important;
+    stroke: currentColor !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   SEMESTER REPORT (semreport.css) — exact classes, light + dark
+   semreport.css hardcodes white/amber text meant for the old dark look.
+   ═══════════════════════════════════════════════════════════════════ */
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-section-chip {
+    background: var(--warn-bg);
+    border-color: var(--warn-bd);
+    color: var(--warn-fg) !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-config {
+    background: var(--public-card-raised);
+    border-color: var(--public-card-border);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-config-title,
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-config-label {
+    color: var(--text-muted) !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-config-val,
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-include-item,
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-progress-label {
+    color: var(--text) !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-config-row {
+    border-bottom-color: var(--divider);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-includes {
+    background: var(--warn-bg);
+    border-color: var(--warn-bd);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-includes-title {
+    color: var(--warn-fg) !important;
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-progress-track {
+    background: var(--track);
+}
+
+html:is([data-theme="light"], [data-theme="dark"]) body.admin-portal .semrep-step {
+    color: var(--ok-fg) !important;
+}
+
+
+/* Generate button: drop the old orange gradient and black text */
+
+html:is([data-theme="light"], [data-theme="dark"], [data-theme="current"], :not([data-theme])) body.admin-portal .semrep-generate-btn {
+    background-image: none !important;
+}
+
+/* ===== Student mood check-ins: theme-safe ===== */
+.amood-card {
+  background: var(--amood-surface);
+  border: 1px solid var(--amood-border);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  color: var(--amood-text);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, .08);
+}
+
+/* Filter dropdowns */
+.amood-field select {
+  min-width: 160px;
+  background: var(--amood-field);
+  border: 1px solid var(--amood-border);
+  color: var(--amood-text);
+}
+
+/* Each section / college row as its own card */
+#amood-tabpanel > * > * {
+  background: var(--amood-field);
+  border: 1px solid var(--amood-border);
+  border-radius: 12px;
+  padding: .75rem 1rem;
+  margin-bottom: .6rem;
+}
+
+/* Tell the browser which scheme the native dropdown should use */
+:root { --amood-scheme: dark; }
+
+:root[data-theme="light"],
+html.light, html.light-mode, html.theme-light,
+body.light, body.light-mode, body.theme-light,
+[data-theme="light"] {
+  --amood-scheme: light;
+}
+
+.amood-card .amood-toolbar .amood-field select {
+  color-scheme: var(--amood-scheme);
+  background-color: var(--amood-field);
+  color: var(--amood-text);
+  border: 1px solid var(--amood-border);
+  border-radius: 10px;
+  padding: .5rem .75rem;
+  min-width: 160px;
+}
+
+/* The open dropdown list */
+.amood-card .amood-toolbar .amood-field select option {
+  background-color: var(--amood-surface);
+  color: var(--amood-text);
+}
+
+.amood-card .amood-toolbar .amood-field select:focus {
+  outline: none;
+  border-color: #7c5cff;
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, .2);
+}

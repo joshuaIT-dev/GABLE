@@ -1,4 +1,7 @@
 <?php
+// Aggregate once, instead of recalculating the complete XP view for every student.
+//get_student_leaderboard.php - GABLE student leaderboard service
+
 session_start();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -16,6 +19,7 @@ try {
     // Aggregate once, instead of recalculating the complete XP view for every student.
     $sql="SELECT s.student_id,s.student_number,s.first_name,s.last_name,s.program,s.year_level,s.block,
         COALESCE(q.earned,0)+COALESCE(g.bonus,0) total_xp,
+        COALESCE(cx.semester_xp,0) total_xp_all,
         COALESCE(progress.lifetime_xp,0) level_xp,
         COALESCE(q.avg_score,0) avg_score,COALESCE(q.attempts,0) submissions_count
         FROM student s
@@ -28,6 +32,7 @@ try {
     $sql.=" GROUP BY qs.student_id
         ) q ON q.student_id=s.student_id
         LEFT JOIN (SELECT student_id,SUM(bonus) bonus FROM student_powerup_grants GROUP BY student_id) g ON g.student_id=s.student_id
+        LEFT JOIN current_student_xp cx ON cx.student_id=s.student_id
         LEFT JOIN student_reward_progress progress ON progress.student_id=s.student_id
         WHERE TRIM(s.college)=? AND ?<>''";
     if ($subject!=='') $sql.=" AND EXISTS (
@@ -38,7 +43,7 @@ try {
         WHERE LOWER(TRIM(enrollment.section)) COLLATE utf8mb4_unicode_ci=LOWER(TRIM(CONCAT(s.program,' ',s.year_level,s.block))) COLLATE utf8mb4_unicode_ci
           AND LOWER(TRIM(enrollment.subject))=LOWER(TRIM(?))
     )";
-    $sql.=' ORDER BY total_xp DESC,s.last_name,s.first_name,s.student_id';
+    $sql.=' ORDER BY '.($subject===''?'total_xp_all':'total_xp').' DESC,s.last_name,s.first_name,s.student_id';
     $stmt=$conn->prepare($sql);
     if ($subject==='') $stmt->bind_param('ss',$college,$college);
     else $stmt->bind_param('ssss',$subject,$college,$college,$subject);
@@ -48,13 +53,20 @@ try {
             'name'=>trim($row['first_name'].' '.$row['last_name']), 'program'=>$row['program'],
             'year_level'=>(int)$row['year_level'],'block'=>$row['block'],
             'section'=>trim($row['program'].' '.$row['year_level'].$row['block']),
-            'xp'=>(int)$row['total_xp'],'level_xp'=>(int)$row['level_xp'],'score'=>round((float)$row['avg_score'],2),'submissions'=>(int)$row['submissions_count']];
+            'xp'=>(int)($subject===''?$row['total_xp_all']:$row['total_xp']),'level_xp'=>(int)$row['level_xp'],'score'=>round((float)$row['avg_score'],2),'submissions'=>(int)$row['submissions_count']];
     }
     echo json_encode(['success'=>true,'scope'=>'college','college'=>$college,'student'=>[
         'id'=>(int)$current['student_id'],'student_number'=>$current['student_number'],'college'=>$college,
         'program'=>$current['program'],'year_level'=>(int)$current['year_level'],'block'=>$current['block'],
         'section'=>trim($current['program'].' '.$current['year_level'].$current['block'])
     ],'students'=>$students],JSON_INVALID_UTF8_SUBSTITUTE);
-} catch(Throwable $error) {
-    http_response_code(500);echo json_encode(['success'=>false,'message'=>'Failed to load your college leaderboard.']);
+} catch (Throwable $e) {
+    error_log('studentXP error: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Could not load XP.',
+        'debug'   => $e->getMessage()   // remove after debugging
+    ]);
 }
+
