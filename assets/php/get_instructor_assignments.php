@@ -1,4 +1,3 @@
-
 <?php
 
 $gameSession = ($_GET['game'] ?? '') === '1';
@@ -78,7 +77,7 @@ try {
 
                     FROM quizzes q
 
-                    INNER JOIN quiz_IDsubmissions qs
+                    INNER JOIN quiz_idsubmissions qs
 
                         ON qs.quiz_id = q.quiz_id
 

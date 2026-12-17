@@ -110,26 +110,30 @@ if (!$student) {
 |
 */
 
-$studentProgram = strtoupper(trim($student['program'] ?? ''));
-$studentYear = trim((string)($student['year_level'] ?? ''));
-$studentBlock = strtoupper(trim($student['block'] ?? ''));
+$studentProgram = strtoupper(
+    trim($student['program'] ?? '')
+);
 
-$studentBlock = preg_replace('/^SECTION\s+/i', '', $studentBlock);
+$studentYear = trim(
+    $student['year_level'] ?? ''
+);
 
-// Generate the program abbreviation dynamically.
-$words = preg_split('/\s+/', $studentProgram);
+$studentBlock = strtoupper(
+    trim($student['block'] ?? '')
+);
 
-$ignoredWords = ['OF', 'IN', 'AND', 'FOR'];
+// Normalize the block
+$studentBlock = preg_replace(
+    '/^SECTION\s+/i',
+    '',
+    $studentBlock
+);
 
-$programCode = '';
-
-foreach ($words as $word) {
-    if ($word !== '' && !in_array($word, $ignoredWords, true)) {
-        $programCode .= substr($word, 0, 1);
-    }
-}
-
-$studentSection = $programCode . $studentYear . $studentBlock;
+// Build the exact class section
+$studentSection =
+    $studentProgram . ' ' .
+    $studentYear .
+    $studentBlock;
 
 
 /*
@@ -137,9 +141,6 @@ $studentSection = $programCode . $studentYear . $studentBlock;
 | GET ACTIVE QUIZZES FOR STUDENT
 |--------------------------------------------------------------------------
 */
-
-$candidates = student_section_candidates($student);
-$marks = implode(',', array_fill(0, count($candidates), '?'));
 
 $quizSql = "
 
@@ -161,7 +162,7 @@ $quizSql = "
 
     FROM quizzes
 
-    WHERE LOWER(REPLACE(TRIM(section),' ','')) IN ($marks)
+    WHERE LOWER(TRIM(section)) = LOWER(TRIM(?))
     AND status = 'active'
 
     ORDER BY created_at DESC
@@ -174,7 +175,10 @@ $stmt =
     );
 
 
-$stmt->bind_param(str_repeat('s', count($candidates)), ...$candidates);
+$stmt->bind_param(
+    "s",
+    $studentSection
+);
 
 
 $stmt->execute();
@@ -185,7 +189,7 @@ $result =
 
 
 $quizzes = [];
-$reviewStmt=$conn->prepare("SELECT s.quiz_id FROM quiz_idsubmissions s JOIN quiz_reviewer_settings r ON r.quiz_id=s.quiz_id WHERE s.student_id=? AND s.status IN ('submitted','graded') AND r.reviewer_enabled=1 AND r.answers_released=1");
+$reviewStmt=$conn->prepare("SELECT s.quiz_id FROM quiz_idsubmissions s JOIN quiz_reviewer_settings r ON r.quiz_id=s.quiz_id WHERE s.student_id=? AND (s.status='submitted' OR (s.status='graded' AND s.approved_at IS NOT NULL)) AND r.reviewer_enabled=1 AND r.answers_released=1");
 $reviewStmt->bind_param('i',$studentId); $reviewStmt->execute();
 $reviewable=array_column($reviewStmt->get_result()->fetch_all(MYSQLI_ASSOC),'quiz_id');
 $reviewStmt->close();

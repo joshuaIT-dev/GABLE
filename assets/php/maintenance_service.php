@@ -1,6 +1,21 @@
 <?php
 function maintenance_state(mysqli $db): array {
- return $db->query('SELECT enabled,generation,deadline,UNIX_TIMESTAMP() server_time FROM maintenance_state WHERE id=1')->fetch_assoc();
+    $default = [
+        'enabled'     => 0,
+        'generation'  => 0,
+        'deadline'    => 0,
+        'server_time' => time(),
+    ];
+
+    $result = $db->query('SELECT enabled,generation,deadline,UNIX_TIMESTAMP() AS server_time FROM maintenance_state WHERE id=1');
+
+    if (!$result) {
+        return $default; // query failed (table/column missing)
+    }
+
+    $row = $result->fetch_assoc();
+
+    return $row ?: $default; // no row with id=1 -> maintenance off
 }
 function maintenance_session_due(array $state,array $session): bool {
  return empty($session['admin']) && (!empty($session['student'])||!empty($session['student_id'])||!empty($session['instructor']))

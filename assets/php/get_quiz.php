@@ -14,7 +14,6 @@ function quiz_require_assignment(mysqli $db,int $instructor,string $subject,stri
 
 require_once __DIR__ . '/instructor_quiz_rewards.php';
 require_once __DIR__ . '/platform_guard.php';
-require_once __DIR__ . '/semester_close_lock.php';
 
 
 /*
@@ -53,7 +52,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
 
         $conn = getConnection();
-        
 
         $sql = "
             SELECT
@@ -360,6 +358,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             | CURRENT UI EXPECTS THESE
             |--------------------------------------------------------------------------
             */
+
+            'gradeApproved' => !empty($submissionRow['approved_at']),
 
             'mins' =>
 
@@ -803,7 +803,6 @@ if ($action === 'delete') {
         | This works for BOTH draft and active quizzes.
         |
         */
-        grades_block_if_locked(grades_locked_for_instructor($conn, (int)$instructorId), 'Quizzes cannot be deleted after you confirm that grades are final.');
 
         $sql = "
             DELETE FROM quizzes
@@ -1085,7 +1084,6 @@ if ($status !== 'draft' && $status !== 'active') {
         $conn = getConnection();
 
         quiz_require_assignment($conn,(int)$instructorId,$subject,$section);
-        grades_block_if_locked(grades_locked_for_instructor($conn, (int)$instructorId), 'Quizzes cannot be edited after you confirm that grades are final.');
 
         $sql = "
     UPDATE quizzes

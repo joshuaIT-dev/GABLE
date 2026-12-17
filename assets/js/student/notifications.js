@@ -23,15 +23,7 @@
 ═══════════════════════════════════════════════════════════ */
 
 /* ── DEMO DATA (replaced by PHP/MySQL later) ── */
-const demoAnnouncements = [{
-    id: 'ann-demo-1',
-    title: 'System Maintenance',
-    body: 'The system will undergo maintenance tonight from 10:00 PM to 12:00 AM.',
-    target: 'All Students',
-    priority: 'Important',
-    sentAt: Date.now(),
-    read: false
-}];
+const demoAnnouncements = [];
 
 const demoNewQuizzes = [];
 
@@ -397,7 +389,30 @@ async function openNewQuizNotif(i) {
         newQuizNotifs[i];
 
 
-    if (!q) return;
+        if (!q) return;
+
+    const isResult = q.notificationType === 'quiz_graded'
+        || q.title === 'Quiz result released';
+
+    if (isResult) {
+        q.seen = true;
+        updateNotifBadge();
+        closeNotifPanel();
+
+        fetch('../assets/php/mark_student_quiz_notification_read.php', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(q.notificationType === 'system'
+                ? { notification_id: q.notificationId }
+                : { quiz_id: q.quizId })
+        }).catch(console.error);
+
+        await loadDatabaseSubmissions();
+        switchTab('quizzes');
+        viewResult(q.quizId);
+        return;
+    }
     if (q.notificationType === 'system') {
         const response = await fetch('../assets/php/mark_student_quiz_notification_read.php', {method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({notification_id:q.notificationId})});
         if (response.ok) { q.seen=true; updateNotifBadge(); renderNotifTab('quizzes'); }

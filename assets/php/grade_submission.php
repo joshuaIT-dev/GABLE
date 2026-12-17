@@ -9,7 +9,6 @@ header(
 require_once 'config.php';
 require_once __DIR__ . '/powerup_service.php';
 require_once __DIR__ . '/instructor_quiz_rewards.php';
-require_once __DIR__ . '/semester_close_lock.php';
 
 
 /*
@@ -212,7 +211,6 @@ try {
     | to the currently logged-in instructor.
     |--------------------------------------------------------------------------
     */
-        grades_block_if_locked(grades_locked_for_instructor($conn, (int)$instructorId));
 
     $sql = "
 
@@ -694,8 +692,8 @@ try {
     /*
     |--------------------------------------------------------------------------
     | KEEP ANY GRADE BOOST
-    | Previously redeemed +1 Grade Boosts on this result stay applied when
-    | the score is recalculated.
+    | If the student already redeemed a +1 Grade Boost on this result, the
+    | boost stays when the score is recalculated.
     |--------------------------------------------------------------------------
     */
 
@@ -865,6 +863,24 @@ if ($allIdentificationGraded) {
             $updateStmt->error
         );
 
+    }
+
+    // Release the result as soon as every answer is checked (notify only once)
+    if ($allIdentificationGraded) {
+        $release = $conn->prepare('UPDATE quiz_idsubmissions SET approved_at = NOW() WHERE submission_id = ? AND approved_at IS NULL');
+        $release->bind_param('i', $submissionId);
+        $release->execute();
+
+        if ($release->affected_rows === 1) {
+            $info = pu_row($conn, "SELECT q.title, q.subject, CONCAT(i.first_name, ' ', i.last_name) AS instructor_name
+                FROM quizzes q JOIN instructor i ON i.instructor_id = q.instructor_id WHERE q.quiz_id = ?", [(int)$row['quiz_id']]);
+            pu_query($conn, 'INSERT INTO student_system_notifications (student_id, quiz_id, title, message) VALUES (?, ?, ?, ?)', [
+                (int)$row['student_id'],
+                (int)$row['quiz_id'],
+                'Quiz result released',
+                "{$info['instructor_name']} checked your quiz \"{$info['title']}\" ({$info['subject']}). Your score is ready."
+            ]);
+        }
     }
 
     pu_sync($conn,(int)$row['student_id']);

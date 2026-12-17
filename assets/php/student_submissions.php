@@ -53,6 +53,7 @@ try {
         score,
         xp_earned,
         status,
+        approved_at,
         submitted_at
     FROM quiz_IDsubmissions
     WHERE student_id = ?
@@ -115,6 +116,15 @@ try {
             trim((string)($row['status'] ?? 'submitted'))
         );
 
+        // Manually graded results stay hidden until the instructor approves
+        $xp = (int)($row['xp_earned'] ?? 0);
+        if ($status === 'graded' && $row['approved_at'] === null) {
+            $status = 'pending_review';
+            $xp = 0;
+            foreach ($answers as &$answer) { if (is_array($answer)) unset($answer['correct']); }
+            unset($answer);
+        }
+
         $submissions[] = [
             'submissionId' => (int)$row['submission_id'],
             'quizId' => (int)$row['quiz_id'],
@@ -123,7 +133,7 @@ try {
             'score' => $status === 'pending_review'
                 ? null
                 : (float)($row['score'] ?? 0),
-            'xpEarned' => (int)($row['xp_earned'] ?? 0),
+            'xpEarned' => $xp,
             'status' => $status,
             'submittedAt' => $row['submitted_at']
         ];

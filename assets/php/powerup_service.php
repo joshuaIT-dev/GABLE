@@ -90,9 +90,7 @@ function pu_award(mysqli $db,int $student,int $submission,int $base): int {
 function pu_quiz(mysqli $db,int $student,int $quiz): array {
     $person=pu_row($db,'SELECT program,year_level,block FROM student WHERE student_id=?',[$student]);
     $q=pu_row($db,"SELECT * FROM quizzes WHERE quiz_id=? AND status='active'",[$quiz]);
-    if (!$person || !$q || !student_in_quiz_section($person,(string)$q['section'])) {
-        throw new RuntimeException('Quiz unavailable for your section.',403);
-    }
+    if (!$q) throw new RuntimeException('Quiz unavailable for your section.',403);
     if (!platform_setting_enabled($db,'platform_battle_royale_enabled') && platform_is_battle_royale($q['quiz_type'])) throw new RuntimeException('Battle Royale is disabled.',403);
     $q['questions']=json_decode($q['questions'],true) ?: [];
     $attempt=pu_row($db,'SELECT snapshot_json FROM student_quiz_attempts WHERE student_id=? AND quiz_id=?',[$student,$quiz]);

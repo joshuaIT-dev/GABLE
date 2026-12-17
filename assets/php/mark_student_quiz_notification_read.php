@@ -49,30 +49,14 @@ try {
         if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')!==0) throw new RuntimeException('JSON required.');
         $input=json_decode(file_get_contents('php://input'),true) ?: [];
         if (!empty($input['delete_read'])) {
-            $type=$input['notification_type'] ?? '';
-            if ($type==='system' && !empty($input['notification_id'])) {
-                $delete=pu_query($conn,'DELETE FROM student_system_notifications WHERE student_id=? AND notification_id=? AND is_read=1',[$studentId,(int)$input['notification_id']]);
-            } elseif ($type==='announcement' && !empty($input['announcement_id'])) {
-                $id=(int)$input['announcement_id'];
-                $read=pu_query($conn,'SELECT 1 FROM student_announcement_notification_reads WHERE student_id=? AND announcement_id=?',[$studentId,$id])->get_result()->num_rows;
-                if (!$read) throw new RuntimeException('Only read notifications can be deleted.');
-                $delete=pu_query($conn,"INSERT IGNORE INTO student_notification_dismissals(student_id,notification_type,notification_id) VALUES (?,'announcement',?)",[$studentId,$id]);
-            } elseif ($type==='quiz' && !empty($input['quiz_id'])) {
-                $id=(int)$input['quiz_id'];
-                $read=pu_query($conn,'SELECT 1 FROM student_quiz_notification_reads WHERE student_id=? AND quiz_id=? AND is_read=1',[$studentId,$id])->get_result()->num_rows;
-                if (!$read) throw new RuntimeException('Only read notifications can be deleted.');
-                $delete=pu_query($conn,"INSERT IGNORE INTO student_notification_dismissals(student_id,notification_type,notification_id) VALUES (?,'quiz',?)",[$studentId,$id]);
-            } else {
-                throw new RuntimeException('Invalid notification.');
-            }
-            if ($delete->affected_rows!==1) throw new RuntimeException('This notification is already deleted or cannot be deleted.');
-            echo json_encode(['success'=>true]); exit;
+            $type=(string)($input['notification_type'] ?? '');
+            $keys=['system'=>'notification_id','quiz'=>'quiz_id','announcement'=>'announcement_id'];
+            $id=isset($keys[$type]) ? (int)($input[$keys[$type]] ?? 0) : 0;
+            if ($id<=0) throw new RuntimeException('Invalid notification.');
+            pu_query($conn,'INSERT IGNORE INTO student_notification_dismissals(student_id,notification_type,notification_id) VALUES (?,?,?)',[$studentId,$type,$id]);
         }
-        if (!empty($input['announcement_read']) && !empty($input['announcement_id'])) {
-            pu_query($conn,'INSERT IGNORE INTO student_announcement_notification_reads(student_id,announcement_id) VALUES (?,?)',[$studentId,(int)$input['announcement_id']]);
-            echo json_encode(['success'=>true]); exit;
-        }
-        if (!empty($input['notification_id'])) pu_query($conn,'UPDATE student_system_notifications SET is_read=1 WHERE student_id=? AND notification_id=?',[$studentId,(int)$input['notification_id']]);
+        elseif (!empty($input['announcement_read'])) pu_query($conn,'INSERT IGNORE INTO student_announcement_notification_reads(student_id,announcement_id) VALUES (?,?)',[$studentId,(int)($input['announcement_id'] ?? 0)]);
+        elseif (!empty($input['notification_id'])) pu_query($conn,'UPDATE student_system_notifications SET is_read=1 WHERE student_id=? AND notification_id=?',[$studentId,(int)$input['notification_id']]);
         elseif (!empty($input['system_all'])) pu_query($conn,'UPDATE student_system_notifications SET is_read=1 WHERE student_id=?',[$studentId]);
         else pu_query($conn,'INSERT IGNORE INTO student_quiz_notification_reads(student_id,quiz_id) VALUES (?,?)',[$studentId,(int)($input['quiz_id'] ?? 0)]);
         echo json_encode(['success'=>true]); exit;
@@ -167,9 +151,15 @@ try {
 
             q.xp_reward,
 
-            r.is_read
+            r.is_read,
+
+            CONCAT(i.first_name, ' ', i.last_name) AS instructor_name
 
         FROM quizzes q
+
+        LEFT JOIN instructor i
+
+            ON i.instructor_id = q.instructor_id
 
         LEFT JOIN student_quiz_notification_reads r
 
@@ -177,19 +167,14 @@ try {
 
             AND r.student_id = ?
 
-        LEFT JOIN student_notification_dismissals d
-
-            ON d.student_id = ?
-
-            AND d.notification_type = 'quiz'
-
-            AND d.notification_id = q.quiz_id
-
         WHERE
 
     q.status = 'active'
 
-AND d.notification_id IS NULL
+AND NOT EXISTS (
+    SELECT 1 FROM student_notification_dismissals d
+    WHERE d.student_id = ? AND d.notification_type = 'quiz' AND d.notification_id = q.quiz_id
+)
 
 AND (
 
@@ -273,13 +258,20 @@ AND (
 
             'message' =>
 
-                $row['title']
+                $row['instructor_name']
 
-                . ' has been posted for '
+                . ' posted "'
+
+                . $row['title']
+
+                . '" for '
 
                 . $row['subject']
 
                 . '.',
+
+            'instructor_name' =>
+                $row['instructor_name'],
 
             'quiz_title' =>
                 $row['title'],
@@ -316,7 +308,7 @@ AND (
 
     $stmt->close();
 
-    $system=pu_query($conn,"SELECT notification_id,quiz_id,title,message,created_at,is_read,'system' AS notification_type,'System' AS instructor_name FROM student_system_notifications WHERE student_id=? ORDER BY notification_id DESC LIMIT 100",[$studentId])->get_result()->fetch_all(MYSQLI_ASSOC);
+    $system=pu_query($conn,"SELECT notification_id,quiz_id,title,message,created_at,is_read,'system' AS notification_type,'System' AS instructor_name FROM student_system_notifications n WHERE student_id=? AND NOT EXISTS (SELECT 1 FROM student_notification_dismissals d WHERE d.student_id=n.student_id AND d.notification_type='system' AND d.notification_id=n.notification_id) ORDER BY notification_id DESC LIMIT 100",[$studentId])->get_result()->fetch_all(MYSQLI_ASSOC);
     $notifications=array_merge($system,$notifications);
     $conn->close();
 
