@@ -389,25 +389,16 @@ async function openNewQuizNotif(i) {
         newQuizNotifs[i];
 
 
-        if (!q) return;
+    if (!q) return;
 
-    const isResult = q.notificationType === 'quiz_graded'
-        || q.title === 'Quiz result released';
-
-    if (isResult) {
+    if (q.notificationType === 'quiz_graded' || q.title === 'Quiz result released') {
         q.seen = true;
         updateNotifBadge();
         closeNotifPanel();
-
         fetch('../assets/php/mark_student_quiz_notification_read.php', {
-            method: 'POST',
-            credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(q.notificationType === 'system'
-                ? { notification_id: q.notificationId }
-                : { quiz_id: q.quizId })
+            method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(q.notificationType === 'system' ? { notification_id: q.notificationId } : { quiz_id: q.quizId })
         }).catch(console.error);
-
         await loadDatabaseSubmissions();
         switchTab('quizzes');
         viewResult(q.quizId);

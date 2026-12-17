@@ -9,6 +9,7 @@ header(
 require_once 'config.php';
 require_once __DIR__ . '/powerup_service.php';
 require_once __DIR__ . '/instructor_quiz_rewards.php';
+require_once __DIR__ . '/semester_close_lock.php';
 
 
 /*
@@ -211,6 +212,7 @@ try {
     | to the currently logged-in instructor.
     |--------------------------------------------------------------------------
     */
+        grades_block_if_locked(grades_locked_for_instructor($conn, (int)$instructorId));
 
     $sql = "
 
@@ -692,8 +694,8 @@ try {
     /*
     |--------------------------------------------------------------------------
     | KEEP ANY GRADE BOOST
-    | If the student already redeemed a +1 Grade Boost on this result, the
-    | boost stays when the score is recalculated.
+    | Previously redeemed +1 Grade Boosts on this result stay applied when
+    | the score is recalculated.
     |--------------------------------------------------------------------------
     */
 

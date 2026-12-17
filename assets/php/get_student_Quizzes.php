@@ -110,30 +110,26 @@ if (!$student) {
 |
 */
 
-$studentProgram = strtoupper(
-    trim($student['program'] ?? '')
-);
+$studentProgram = strtoupper(trim($student['program'] ?? ''));
+$studentYear = trim((string)($student['year_level'] ?? ''));
+$studentBlock = strtoupper(trim($student['block'] ?? ''));
 
-$studentYear = trim(
-    $student['year_level'] ?? ''
-);
+$studentBlock = preg_replace('/^SECTION\s+/i', '', $studentBlock);
 
-$studentBlock = strtoupper(
-    trim($student['block'] ?? '')
-);
+// Generate the program abbreviation dynamically.
+$words = preg_split('/\s+/', $studentProgram);
 
-// Normalize the block
-$studentBlock = preg_replace(
-    '/^SECTION\s+/i',
-    '',
-    $studentBlock
-);
+$ignoredWords = ['OF', 'IN', 'AND', 'FOR'];
 
-// Build the exact class section
-$studentSection =
-    $studentProgram . ' ' .
-    $studentYear .
-    $studentBlock;
+$programCode = '';
+
+foreach ($words as $word) {
+    if ($word !== '' && !in_array($word, $ignoredWords, true)) {
+        $programCode .= substr($word, 0, 1);
+    }
+}
+
+$studentSection = $programCode . $studentYear . $studentBlock;
 
 
 /*
@@ -141,6 +137,9 @@ $studentSection =
 | GET ACTIVE QUIZZES FOR STUDENT
 |--------------------------------------------------------------------------
 */
+
+$candidates = student_section_candidates($student);
+$marks = implode(',', array_fill(0, count($candidates), '?'));
 
 $quizSql = "
 
@@ -162,7 +161,7 @@ $quizSql = "
 
     FROM quizzes
 
-    WHERE LOWER(TRIM(section)) = LOWER(TRIM(?))
+    WHERE LOWER(REPLACE(TRIM(section),' ','')) IN ($marks)
     AND status = 'active'
 
     ORDER BY created_at DESC
@@ -175,10 +174,7 @@ $stmt =
     );
 
 
-$stmt->bind_param(
-    "s",
-    $studentSection
-);
+$stmt->bind_param(str_repeat('s', count($candidates)), ...$candidates);
 
 
 $stmt->execute();

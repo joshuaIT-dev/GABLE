@@ -1,3 +1,4 @@
+
 <?php
 
 $gameSession = ($_GET['game'] ?? '') === '1';

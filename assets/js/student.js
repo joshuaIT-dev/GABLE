@@ -4809,3 +4809,39 @@ document.addEventListener(
 
   }
 );
+
+/* ===== ENROLLED SUBJECTS (from teaching_assignments) ===== */
+var enrolledSubjects = [];
+
+async function loadStudentSubjects() {
+    try {
+        const response = await fetch('../assets/php/get_student_subjects.php', { credentials: 'same-origin', cache: 'no-store' });
+        const result = await response.json();
+        if (!result.success) throw new Error(result.message);
+        enrolledSubjects = result.subjects;
+        renderEnrolledSubjects();
+    } catch (error) {
+        console.error('Failed to load subjects:', error);
+    }
+}
+
+function renderEnrolledSubjects() {
+    const box = document.getElementById('my-subjects');
+    if (!box) return;
+    box.replaceChildren();
+    if (!enrolledSubjects.length) {
+        box.textContent = 'No subjects assigned to your section yet.';
+        return;
+    }
+    enrolledSubjects.forEach(item => {
+        const row = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = item.subject_name;
+        const teacher = document.createElement('div');
+        teacher.textContent = item.instructor_name;
+        row.append(title, teacher);
+        box.append(row);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', loadStudentSubjects);

@@ -298,19 +298,26 @@ if (
 }
 
 
-// Same rule as pu_quiz(): section = program + space + year level + block
-$clean = fn($v) => strtoupper(preg_replace('/\bSECTION\b|\s+/i', '', (string)$v));
-$studentSection = trim(($sectionData['student_program'] ?? '') . ' ' . ($sectionData['student_year'] ?? '') . ($sectionData['student_block'] ?? ''));
-$quizSection = trim((string)($sectionData['quiz_section'] ?? ''));
+$studentInfo = [
+    'program'    => $sectionData['student_program'] ?? '',
+    'year_level' => $sectionData['student_year'] ?? '',
+    'block'      => $sectionData['student_block'] ?? '',
+];
 
-if ($clean($studentSection) !== $clean($quizSection)) {
+if (!student_in_quiz_section($studentInfo, (string)($sectionData['quiz_section'] ?? ''))) {
+
     http_response_code(403);
+
     echo json_encode([
         'success' => false,
-        'message' => "You cannot submit a quiz assigned to another section. Student $studentId: [$studentSection] | Quiz $quizId: [$quizSection]"
+        'message' =>
+            'You cannot submit a quiz assigned to another section.'
     ]);
+
     $conn->close();
+
     exit;
+
 }
 
 
