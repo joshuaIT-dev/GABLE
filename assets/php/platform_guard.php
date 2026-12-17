@@ -224,7 +224,7 @@ if (!function_exists('platform_defaults')) {
 function student_in_quiz_section(array $student, string $quizSection): bool {
     $mine = strtolower(student_section_code($student));
     foreach (explode(',', $quizSection) as $part) {
-        $part = strtolower(preg_replace('/^section\s+/i', '', trim($part)));
+        $part = preg_replace('/\s+/', '', strtolower(preg_replace('/^section\s+/i', '', trim($part))));
         if ($part === $mine) return true;
     }
     return false;

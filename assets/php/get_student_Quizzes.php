@@ -129,7 +129,9 @@ foreach ($words as $word) {
     }
 }
 
-$studentSection = $programCode . $studentYear . $studentBlock;
+// Abbreviate only full program names; "BSIT" stays as it is
+$programName = count($words) > 1 ? $programCode : $studentProgram;
+$studentSection = $programName . ' ' . $studentYear . $studentBlock;
 
 
 /*
