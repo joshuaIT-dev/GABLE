@@ -304,14 +304,18 @@ $studentInfo = [
     'block'      => $sectionData['student_block'] ?? '',
 ];
 
-if (!student_in_quiz_section($studentInfo, (string)($sectionData['quiz_section'] ?? ''))) {
+$clean = fn($v) => strtoupper(preg_replace('/\bsection\b|\s+/i', '', (string)$v));
+$mine = $clean($studentInfo['program'] . $studentInfo['year_level'] . $studentInfo['block']);
+$allowed = array_map($clean, explode(',', (string)($sectionData['quiz_section'] ?? '')));
+
+if (!in_array($mine, $allowed, true)) {
 
     http_response_code(403);
 
     echo json_encode([
         'success' => false,
         'message' =>
-            'You cannot submit a quiz assigned to another section.'
+            "You cannot submit a quiz assigned to another section. You: [$mine] Quiz: [" . implode(',', $allowed) . "]"
     ]);
 
     $conn->close();
