@@ -1,5 +1,5 @@
 <?php
-require getenv('GABLE_PRIVATE_CONFIG') ?: dirname(__DIR__,4).'/gable-private/config.php';
+require getenv('GABLE_PRIVATE_CONFIG') ?: dirname(__DIR__,2).'/gable-private/config.php';
 require_once __DIR__.'/auth_guard.php';
 date_default_timezone_set('Asia/Manila');
 

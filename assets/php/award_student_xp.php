@@ -52,7 +52,9 @@ try {
                 if (student_in_quiz_section($person,(string)$ta['section'])) { $assigned=['student_name'=>$person['first_name'].' '.$person['last_name']]; break; }
             }
         }
+        if ($assigned) $assignedStudents[$student]=$assigned['student_name'];
     }
+    if (!$assignedStudents) throw new RuntimeException('None of the selected students are in your assigned sections.',403);
     $semester=pu_row($db,'SELECT semester_id FROM student_xp_semesters WHERE closed_at IS NULL ORDER BY semester_id DESC LIMIT 1 FOR UPDATE');
     if (!$semester) throw new RuntimeException('No active XP semester is available.',409);
     foreach ($assignedStudents as $student=>$studentName) {

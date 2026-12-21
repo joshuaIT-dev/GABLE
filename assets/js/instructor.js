@@ -6969,6 +6969,10 @@ function openEditDraftModal(draftId) {
       )
   );
 
+  // Main button posts this draft; Save as Draft stays available
+  setQuizModalAction(false);
+  document.getElementById('post-quiz-btn').onclick = updateQuiz;
+
   openModal('modal-edit');
 }
 
@@ -7036,6 +7040,16 @@ async function saveDraft() {
 
     data.status =
         'draft';
+
+    // If an existing draft is open, update it instead of creating another
+    const draftId = Number(
+        document.getElementById('editing-quiz-id').value.replace('draft-', '')
+    );
+
+    if (draftId) {
+        data.action = 'update';
+        data.quiz_id = draftId;
+    }
 
 
     const saveButton =
@@ -7143,14 +7157,21 @@ try {
             result.quiz;
 
 
-        drafts.push({
+        if (draftId) {
+            const index = quizzes.findIndex(q => Number(q.id) === draftId);
+            if (index !== -1) {
+                quizzes[index] = { ...quizzes[index], ...savedDraft, status: 'draft' };
+            }
+        } else {
+            quizzes.push({
+                stats: { completed: 0, inProgress: 0, avgScore: 0, alignment: 0, xp: 0 },
+                submissions: [],
+                ...savedDraft,
+                icon: '📝'
+            });
+        }
 
-            ...savedDraft,
-
-            icon:
-                '📝'
-
-        });
+        drafts = quizzes.filter(q => q.status === 'draft');
 
 
         /*
@@ -7253,7 +7274,7 @@ async function updateQuiz() {
         Number(
             document.getElementById(
                 'editing-quiz-id'
-            ).value
+            ).value.replace('draft-', '')
         );
 
 
@@ -7406,6 +7427,8 @@ async function updateQuiz() {
         REFRESH INSTRUCTOR UI
         --------------------------------------------------
         */
+
+        drafts = quizzes.filter(q => q.status === 'draft');
 
         renderQuizzes();
 

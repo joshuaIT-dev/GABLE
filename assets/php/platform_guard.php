@@ -209,27 +209,6 @@ if (!function_exists('platform_defaults')) {
         }
     }
 
-    function student_section_code(array $s): string {
-    $program = strtoupper(trim($s['program'] ?? ''));
-    $ignored = ['OF', 'IN', 'AND', 'FOR'];
-    $code = '';
-    foreach (preg_split('/\s+/', $program) as $w) {
-        if ($w !== '' && !in_array($w, $ignored, true)) $code .= $w[0];
-    }
-    $year  = trim((string)($s['year_level'] ?? ''));
-    $block = preg_replace('/^SECTION\s+/i', '', strtoupper(trim($s['block'] ?? '')));
-    return $code . $year . $block;
-}
-
-function student_in_quiz_section(array $student, string $quizSection): bool {
-    $mine = strtolower(student_section_code($student));
-    foreach (explode(',', $quizSection) as $part) {
-        $part = preg_replace('/\s+/', '', strtolower(preg_replace('/^section\s+/i', '', trim($part))));
-        if ($part === $mine) return true;
-    }
-    return false;
-}
-
 if (!function_exists('student_section_code')) {
     function student_section_code(array $s): string {
         $program = strtoupper(trim((string)($s['program'] ?? '')));
