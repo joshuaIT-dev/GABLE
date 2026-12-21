@@ -164,3 +164,198 @@
 .instructor-dashboard .tq-card .tq-grade-badge .gb-label{max-width:160px;font-size:11px;line-height:1.5;color:#d5c39f;margin:0}
 .instructor-dashboard .tq-card .tq-grade-badge.is-unranked{background:#233247;border-color:#4b617b;color:#c7d5e6}
 @media(max-width:480px){.instructor-dashboard .tq-card .tq-grade-badge{min-width:112px;padding:14px 12px}.instructor-dashboard .tq-card .tq-grade-badge .gb-letter{font-size:32px}}
+
+.qs-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+.qs-btn .qs-text { order: 1; flex: 1; text-align: left; }
+.qs-btn .qs-icon { order: 2; flex-shrink: 0; }
+
+.qs-btn .qs-icon,
+.qs-btn .qs-icon svg {
+    color: #fff;
+    stroke: #fff;
+}
+
+
+.instructor-dashboard .qs-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.instructor-dashboard .qs-btn .qs-text { order: 1; flex: 1; text-align: left; }
+.instructor-dashboard .qs-btn .qs-icon { order: 2; flex-shrink: 0; }
+
+.instructor-dashboard .qs-btn .qs-icon,
+.instructor-dashboard .qs-btn .qs-icon :is(i, svg) {
+    color: #e6eef8 !important;
+    stroke: #e6eef8 !important;
+}
+
+.instructor-dashboard .syl-monthly-xp,
+.instructor-dashboard .syl-monthly-xp :is(span, div, strong, small) {
+    color: #c3d3e5 !important;
+}
+.instructor-dashboard .syl-monthly-xp .syl-row-xp {
+    color: #e7c777 !important;
+}
+
+/* Bonus: the "+100 XP" amounts were white on white in light mode */
+.instructor-dashboard .xp-rule-item,
+.instructor-dashboard .xp-rule-item strong {
+    color: var(--text, #1a1740);
+}
+
+/* ===== Section Leaderboard: follow the selected color mode ===== */
+.instructor-dashboard #modal-idb-leaderboard {
+    --lb-surface: color-mix(in srgb, var(--bg-card) 90%, var(--text, #888));
+}
+
+.instructor-dashboard #modal-idb-leaderboard .idb-leaderboard-modal {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text, inherit) !important;
+    scrollbar-color: var(--bg-card-border) transparent;
+}
+
+.instructor-dashboard #modal-idb-leaderboard h2,
+.instructor-dashboard #modal-idb-leaderboard .idb-lb-filters label {
+    color: var(--text, inherit) !important;
+}
+
+.instructor-dashboard #modal-idb-leaderboard .modal-close {
+    background: var(--lb-surface) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text, inherit) !important;
+}
+
+/* Panels */
+.instructor-dashboard #modal-idb-leaderboard :is(.idb-lb-filters, .idb-lb-table),
+.instructor-dashboard #modal-idb-leaderboard :is(.idb-lb-summary, .idb-lb-podium) > * {
+    background: var(--lb-surface) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text, inherit) !important;
+}
+
+/* Section tabs + subject dropdown */
+.instructor-dashboard #modal-idb-leaderboard :is(.idb-lb-sec-tab, .idb-lb-subj-select) {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text, inherit) !important;
+}
+.instructor-dashboard #modal-idb-leaderboard .idb-lb-sec-tab.active {
+    background: #305578 !important;
+    border-color: #638bb4 !important;
+    color: #fff !important;
+}
+
+/* Podium and student text (accent-colored XP/level/badge/streak elements are left alone) */
+.instructor-dashboard #modal-idb-leaderboard :is(.idb-lb-summary, .idb-lb-podium, .idb-lb-table)
+    :is(div, span, strong, small, p, b):not([class*="xp"]):not([class*="level"]):not([class*="badge"]):not([class*="streak"]) {
+    color: var(--text, inherit) !important;
+}
+.instructor-dashboard #modal-idb-leaderboard :is(.idb-lb-student-info small, .idb-lb-podium-level) {
+    color: var(--text-muted) !important;
+}
+
+/* Table header + rows */
+.instructor-dashboard #modal-idb-leaderboard .idb-lb-thead {
+    background: color-mix(in srgb, var(--bg-card) 80%, var(--text, #888)) !important;
+    color: var(--text-muted) !important;
+}
+.instructor-dashboard #modal-idb-leaderboard #idb-lb-tbody > * {
+    background: transparent !important;
+    border-color: var(--bg-card-border) !important;
+}
+.instructor-dashboard #modal-idb-leaderboard #idb-lb-tbody > *:hover {
+    background: color-mix(in srgb, var(--bg-card) 85%, var(--text, #888)) !important;
+}
+
+/* ===== Leaderboard: consistent font ===== */
+.instructor-dashboard #modal-idb-leaderboard,
+.instructor-dashboard #modal-idb-leaderboard :is(button, select, option, label, div, span, strong, small, b, p) {
+    font-family: 'Poppins', sans-serif !important;
+}
+.instructor-dashboard #modal-idb-leaderboard .idb-lb-filters label {
+    font-size: 12px;
+    font-weight: 600;
+}
+.instructor-dashboard #modal-idb-leaderboard #idb-lb-summary,
+.instructor-dashboard #modal-idb-leaderboard #idb-lb-summary * {
+    font-size: 13px !important;
+    line-height: 1.5;
+    font-weight: 500;
+}
+.instructor-dashboard #modal-idb-leaderboard #idb-lb-summary :is(strong, b) {
+    font-weight: 700;
+}
+
+/* ===== Leaderboard section tabs: transparent, light-violet frame when selected ===== */
+.instructor-dashboard #modal-idb-leaderboard .idb-lb-sec-tab {
+    background: transparent !important;
+    border: 1px solid var(--bg-card-border) !important;
+    color: var(--text, #e6eef7) !important;
+}
+.instructor-dashboard #modal-idb-leaderboard .idb-lb-sec-tab:hover {
+    background: transparent !important;
+    border-color: #c4b5fd !important;
+}
+.instructor-dashboard #modal-idb-leaderboard .idb-lb-sec-tab:is(.active, [aria-pressed="true"], [aria-selected="true"]) {
+    background: transparent !important;
+    border: 2px solid #c4b5fd !important;          /* light violet frame */
+    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.18) !important;
+    color: var(--text, #e6eef7) !important;
+    font-weight: 700;
+}
+.instructor-dashboard #modal-idb-leaderboard .idb-lb-sec-tab:active { transform: scale(0.97); }
+
+/* Subject dropdown: same look */
+.instructor-dashboard #modal-idb-leaderboard .idb-lb-subj-select {
+    background: transparent !important;
+}
+.instructor-dashboard #modal-idb-leaderboard :is(.idb-lb-sec-tab, .idb-lb-subj-select):focus-visible,
+.instructor-dashboard #modal-idb-leaderboard .idb-lb-subj-select:focus {
+    outline: none;
+    border-color: #c4b5fd !important;
+    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25) !important;
+}
+
+/* ===== Leaderboard summary card: "5  BSIT 3A      Avg. Score: 16%" ===== */
+.instructor-dashboard #modal-idb-leaderboard #idb-lb-summary .idb-lb-summary-card {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-family: 'Poppins', sans-serif !important;
+}
+
+/* the student count */
+.instructor-dashboard #modal-idb-leaderboard #idb-lb-summary .idb-lb-summary-card strong {
+    font-size: 24px !important;
+    font-weight: 800 !important;
+    line-height: 1;
+    color: #8b5cf6 !important;
+}
+
+/* the section name */
+.instructor-dashboard #modal-idb-leaderboard #idb-lb-summary .idb-lb-summary-card span {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: var(--text, #e6eef7) !important;
+}
+
+/* the average score, shown as a light-violet outlined pill on the right */
+.instructor-dashboard #modal-idb-leaderboard #idb-lb-summary .idb-lb-summary-card small {
+    margin-left: auto;
+    padding: 4px 12px;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: var(--text-muted) !important;
+    background: transparent !important;
+    border: 1px solid #c4b5fd;
+    border-radius: 999px;
+    white-space: nowrap;
+}

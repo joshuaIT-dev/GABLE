@@ -197,7 +197,7 @@ function buildClassSnapshot() {
 
     // Students with no score yet are tracked separately,
     // not counted as "struggling".
-    const scoredStudents = safeStudents.filter(s => scoreOf(s) > 0);
+    const scoredStudents = safeStudents.filter(s => s.has_score ?? scoreOf(s) > 0);
 
     const scoreRanges = {
         excellent:  scoredStudents.filter(s => scoreOf(s) >= 90).length,
@@ -1333,4 +1333,3 @@ async function downloadFullAnalyticsReport() {
     }
 
 }
-

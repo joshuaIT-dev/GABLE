@@ -1,2 +1,11 @@
 /assets/php/config.local.php
 gable-private/
+
+
+# Exclude private configuration
+/gable-private/
+
+# Exclude demo and password reset scripts
+/assets/php/demo_accounts.php
+/assets/php/reset_student_password.php
+/tools/reset_password.php

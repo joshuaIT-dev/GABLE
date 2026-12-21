@@ -30,6 +30,22 @@ const COLLEGE_LABELS = [   // full name in the database => label shown in the dr
     'College of Communication' => 'BACOMM',
 ];
 function collegeLabel(string $c): string { return COLLEGE_LABELS[$c] ?? abbr($c); }
+
+const COLLEGE_ALIASES = [   // one college => every spelling stored in the database for it
+    'College of Information Technology and Computer Studies' => [
+        'College of Information Technology and Computer Studies',
+        'College of Information Technology & Computer Studies',
+        'College of Information Technology',
+    ],
+];
+function collegeCanon(string $c): string {   // any spelling => the one name shown and filtered by
+    foreach (COLLEGE_ALIASES as $canon => $spellings) if (in_array($c, $spellings, true)) return $canon;
+    return $c;
+}
+function collegeSql(string $col, string $c): array {   // "col IN (?,?,...)" covering every spelling
+    $names = COLLEGE_ALIASES[collegeCanon($c)] ?? [$c];
+    return ["$col IN (" . implode(',', array_fill(0, count($names), '?')) . ')', $names];
+}
 function programLabel(string $p): string {  // "Bachelor of Science in Information Technology" -> Information Technology
     $p = preg_replace('/^Bachelor of\s+(?:Science|Arts|Applied Science)\s+in\s+/i', '', $p);
     return preg_replace('/^Bachelor of\s+/i', '', $p);
@@ -62,7 +78,7 @@ function scores(PDO $pdo, string $sql, array $p): array {
 function stFilter(array $F, string $mode, string $a = 'st'): array {      // which students
     $w = []; $p = [];
     if ($mode !== 'instructor') {   // in instructor mode, college/program only narrow the instructor list
-        if ($F['college'] !== '') { $w[] = "$a.college=?"; $p[] = $F['college']; }
+        if ($F['college'] !== '') { [$cs, $cq] = collegeSql("$a.college", $F['college']); $w[] = $cs; array_push($p, ...$cq); }
         if ($F['program'] !== '') { $w[] = "$a.program=?"; $p[] = $F['program']; }
     }
     if ($mode === 'student' && $F['student'] !== '') { $w[] = "$a.student_id=?"; $p[] = $F['student']; }
@@ -76,7 +92,7 @@ function instrFilter(array $F, string $mode, string $col): array {        // whi
     if ($mode !== 'instructor') return ['', []];
     if ($F['instructor'] !== '') return [" AND $col=?", [$F['instructor']]];
     $w = []; $p = [];
-    if ($F['college'] !== '') { $w[] = 'college=?'; $p[] = $F['college']; }
+    if ($F['college'] !== '') { [$cs, $cq] = collegeSql('college', $F['college']); $w[] = $cs; array_push($p, ...$cq); }
     if ($F['program'] !== '') { $w[] = 'program=?'; $p[] = $F['program']; }
     return $w ? [" AND $col IN (SELECT instructor_id FROM instructor WHERE " . implode(' AND ', $w) . ')', $p] : ['', []];
 }
@@ -88,7 +104,7 @@ function ctx(array $F, string $mode): array {                              // su
 
 try {
     $g = fn(string $k) => trim((string)($_GET[$k] ?? ''));
-    $F = ['college' => $g('college'), 'program' => $g('program'), 'section' => $g('section'),
+    $F = ['college' => collegeCanon($g('college')), 'program' => $g('program'), 'section' => $g('section'),
           'subject' => $g('subject'), 'student' => $g('student'), 'instructor' => $g('instructor')];
     $mode = in_array($g('mode'), ['student', 'instructor', 'overall'], true) ? $g('mode') : 'student';
     $action = $_GET['action'] ?? 'data';
@@ -99,15 +115,20 @@ try {
     if ($action === 'options') {
         $field = $g('field'); $G = $F;
         if ($field === 'college') {
-            $out = array_map(fn($r) => ['value' => $r['c'], 'label' => collegeLabel($r['c'])],
-                rows($pdo, "SELECT DISTINCT college c FROM student WHERE college<>'' UNION SELECT DISTINCT college FROM instructor WHERE college<>'' ORDER BY c"));
+           $out = [];
+            foreach (rows($pdo, "SELECT DISTINCT college c FROM student WHERE college<>'' UNION SELECT DISTINCT college FROM instructor WHERE college<>'' ORDER BY c") as $r) {
+                $cn = collegeCanon($r['c']);   // the same college spelled differently shows once
+                $out[$cn] = ['value' => $cn, 'label' => collegeLabel($cn)];
+            }
+            $out = array_values($out);
         } elseif ($field === 'program') {
-            $c = $F['college'] !== '' ? ' AND college=?' : ''; $cp = $F['college'] !== '' ? [$F['college']] : [];
+           [$cs, $cq] = $F['college'] !== '' ? collegeSql('college', $F['college']) : ['', []]; $c = $cs !== '' ? " AND $cs" : ''; $cp = $cq;
             $out = array_map(fn($r) => ['value' => $r['p'], 'label' => programLabel($r['p'])],
                 rows($pdo, "SELECT DISTINCT program p FROM student WHERE program<>''$c UNION SELECT DISTINCT program FROM instructor WHERE program<>''$c ORDER BY p", array_merge($cp, $cp)));
         } elseif ($field === 'instructor') {
-            $c = $F['college'] !== '' ? ' AND college=?' : ''; $c .= $F['program'] !== '' ? ' AND program=?' : '';
-            $cp = array_values(array_filter([$F['college'], $F['program']], fn($x) => $x !== ''));
+             $c = ''; $cp = [];
+            if ($F['college'] !== '') { [$cs, $cq] = collegeSql('college', $F['college']); $c .= " AND $cs"; $cp = $cq; }
+            if ($F['program'] !== '') { $c .= ' AND program=?'; $cp[] = $F['program']; }
             $out = rows($pdo, "SELECT instructor_id AS value, CONCAT(first_name,' ',last_name) AS label FROM instructor WHERE status='Active'$c ORDER BY last_name, first_name", $cp);
         } elseif ($field === 'subject') {
             if ($mode === 'instructor') {
@@ -189,7 +210,7 @@ try {
         case 'teach_xp':  // instructor: teaching XP (running total, no dated history)
             $c = ''; $cp = [];
             if ($F['instructor'] !== '') { $c = ' AND instructor_id=?'; $cp = [$F['instructor']]; }
-            else { if ($F['college'] !== '') { $c .= ' AND college=?'; $cp[] = $F['college']; } if ($F['program'] !== '') { $c .= ' AND program=?'; $cp[] = $F['program']; } }
+            else { if ($F['college'] !== '') { [$cs, $cq] = collegeSql('college', $F['college']); $c .= " AND $cs"; array_push($cp, ...$cq); }if ($F['program'] !== '') { $c .= ' AND program=?'; $cp[] = $F['program']; } }
             $rowsT = groups($pdo, "SELECT CONCAT(first_name,' ',last_name) l, COALESCE(teaching_exp,0) v FROM instructor WHERE status='Active'$c ORDER BY teaching_exp DESC", $cp);
             $out['title'] = 'Teaching XP earned'; $out['points'] = $rowsT;
             if ($F['instructor'] !== '') { $out['note'] = 'Teaching XP is stored as one running total, so there is no history to plot over the semester yet.'; }

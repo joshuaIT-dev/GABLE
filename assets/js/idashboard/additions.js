@@ -731,14 +731,14 @@ function idbFilteredLb() {
 
     }
 
-    // Highest XP first
+    // Highest average score first (XP breaks ties)
     list.sort((a, b) => {
 
-        if (b.xp !== a.xp) {
-            return b.xp - a.xp;
+        if (b.score !== a.score) {
+            return b.score - a.score;
         }
 
-        return b.score - a.score;
+        return b.xp - a.xp;
 
     });
 
@@ -1121,7 +1121,7 @@ async function idbRenderLeaderboard() {
 
             podiumEl.innerHTML = top.map((student, index) => {
                 const level = idbGetLevel(student.xp);
-                const xp = Number(student.xp || 0);
+                const score = Number(student.score || 0);
 
                 return `
                     <article class="idb-lb-podium-item">
@@ -1138,7 +1138,7 @@ async function idbRenderLeaderboard() {
                             </strong>
 
                             <span class="idb-lb-podium-xp">
-                                ${xp.toLocaleString()} XP
+                                ${Number.isFinite(score) ? `${score.toFixed(0)}%` : '—'}
                             </span>
 
                             <small class="idb-lb-podium-level">
@@ -1250,11 +1250,11 @@ function idbRenderMiniLb(
             )
             .sort((a, b) => {
 
-                if (b.xp !== a.xp) {
-                    return b.xp - a.xp;
+                if (b.score !== a.score) {
+                    return b.score - a.score;
                 }
 
-                return b.score - a.score;
+                return b.xp - a.xp;
             })
             .slice(0, 3);
 
@@ -1315,7 +1315,7 @@ function idbRenderMiniLb(
                     </div>
 
                     <strong class="idb-mini-xp">
-                        ${student.xp.toLocaleString()} XP
+                        ${Number(student.score || 0).toFixed(0)}%
                     </strong>
 
                 </div>

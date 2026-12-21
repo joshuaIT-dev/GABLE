@@ -85,25 +85,26 @@ try {
 
     // Update instructor evaluation only.
     // Individual quiz grades are not modified.
+    $prevQ = $conn->prepare("SELECT COALESCE(grade_xp_awarded,0) AS prev FROM instructor WHERE instructor_id = ?");
+    $prevQ->bind_param("i", $instructorId);
+    $prevQ->execute();
+    $prevRow = $prevQ->get_result()->fetch_assoc();
+    $prevQ->close();
+
+    $newXp = instructor_rank_xp($grade);
+    $delta = $newXp - (int)($prevRow['prev'] ?? 0);
+
     $stmt = $conn->prepare("
         UPDATE instructor
-    SET
-        grade = ?,
-        course_alignment = ?,
-        evaluation_updated_at = NOW()
-    WHERE instructor_id = ?
+        SET grade = ?,
+            course_alignment = ?,
+            evaluation_updated_at = NOW(),
+            teaching_exp = GREATEST(0, COALESCE(teaching_exp, 0) + ?),
+            grade_xp_awarded = ?
+        WHERE instructor_id = ?
     ");
-
-    if (!$stmt) {
-        throw new Exception("Failed to prepare database query.");
-    }
-
-    $stmt->bind_param(
-    "sii",
-    $grade,
-    $courseAlignment,
-    $instructorId
-);
+    if (!$stmt) { throw new Exception("Failed to prepare database query."); }
+    $stmt->bind_param("siiii", $grade, $courseAlignment, $delta, $newXp, $instructorId);
 
     if (!$stmt->execute()) {
         throw new Exception("Failed to save instructor evaluation.");

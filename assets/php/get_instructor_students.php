@@ -110,20 +110,22 @@ try {
             */
 
             COALESCE(
-                AVG(qs.score),
+                AVG(CASE WHEN qs.status IN ('submitted','graded') THEN qs.score END),
                 0
             ) AS avg_score,
 
+            COUNT(CASE WHEN qs.status IN ('submitted','graded') THEN 1 END) AS scored_count,
+
             AVG(
                 CASE
-                    WHEN LOWER(q.mode) = 'formal'
+                    WHEN LOWER(q.mode) = 'formal' AND qs.status IN ('submitted','graded')
                     THEN qs.score
                 END
             ) AS formal_avg,
 
             AVG(
                 CASE
-                    WHEN LOWER(q.mode) = 'informal'
+                    WHEN LOWER(q.mode) = 'informal' AND qs.status IN ('submitted','graded')
                     THEN qs.score
                 END
             ) AS informal_avg,
@@ -351,6 +353,8 @@ LEFT JOIN quizzes q
 
             'section' => $row['assigned_section'],
 
+
+            'has_score' => (int)$row['scored_count'] > 0,
 
             'score' =>
 

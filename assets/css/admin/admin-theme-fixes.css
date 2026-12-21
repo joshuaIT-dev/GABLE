@@ -261,3 +261,601 @@ body.light, body.light-mode, body.theme-light,
   border-color: #7c5cff;
   box-shadow: 0 0 0 3px rgba(124, 92, 255, .2);
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   STUDENT MOOD CHECK-INS — refreshed look (append to the END of admin-theme-fixes.css)
+   Works in Light, Dark and Current (no data-theme) modes.
+   Every rule starts with #admin-mood-card so it wins over the older .amood-* rules
+   without !important and without touching them.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ----- palette per mode ----- */
+#admin-mood-card {
+    --am-surface: #1b2d43;
+    --am-raised: #223a54;
+    --am-border: #344b65;
+    --am-text: #eaf1fc;
+    --am-muted: #a9bed5;
+    --am-track: rgba(255, 255, 255, .12);
+    --am-shadow: 0 10px 28px rgba(0, 0, 0, .22);
+    --am-ok-bg: #245047;
+    --am-ok-fg: #c1efdf;
+    --am-ok-bd: #548d7d;
+    --am-warn-bg: #3a321f;
+    --am-warn-fg: #f3d58e;
+    --am-warn-bd: #806c3f;
+    --am-bad-bg: #482d40;
+    --am-bad-fg: #f4a7d0;
+    --am-info-bg: #284967;
+    --am-info-fg: #c9e1fb;
+    --am-plan-bg: #302741;
+    --am-plan-bd: #8b6cbd;
+    --am-scheme: dark;
+    margin-top: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+html[data-theme="light"] #admin-mood-card {
+    --am-surface: #ffffff;
+    --am-raised: #f6f8fb;
+    --am-border: #dfe5ee;
+    --am-text: #172033;
+    --am-muted: #667085;
+    --am-track: #e6eaf0;
+    --am-shadow: 0 10px 28px rgba(32, 48, 76, .08);
+    --am-ok-bg: #e5f5ef;
+    --am-ok-fg: #14634b;
+    --am-ok-bd: #91cbb5;
+    --am-warn-bg: #fff6dc;
+    --am-warn-fg: #795412;
+    --am-warn-bd: #e6c56d;
+    --am-bad-bg: #fdecee;
+    --am-bad-fg: #a63241;
+    --am-info-bg: #e8f1fb;
+    --am-info-fg: #315f91;
+    --am-plan-bg: #f1ebfc;
+    --am-plan-bd: #d8c9f1;
+    --am-scheme: light;
+}
+
+html[data-theme="dark"] #admin-mood-card {
+    --am-surface: #1b1d21;
+    --am-raised: #24272c;
+    --am-border: #383c43;
+    --am-text: #f4f4f5;
+    --am-muted: #b2b5bc;
+    --am-track: #303238;
+    --am-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+}
+
+/* ----- the card ----- */
+#admin-mood-card .amood-card {
+    padding: 1.6rem;
+    border: 1px solid var(--am-border);
+    border-radius: 20px;
+    background: var(--am-surface);
+    color: var(--am-text);
+    box-shadow: var(--am-shadow);
+}
+
+#admin-mood-card .amood-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--am-text);
+}
+
+#admin-mood-card .amood-muted {
+    color: var(--am-muted);
+}
+
+#admin-mood-card .amood-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .3rem .8rem;
+    border: 1px solid var(--am-ok-bd);
+    background: var(--am-ok-bg);
+    color: var(--am-ok-fg);
+}
+
+#admin-mood-card .amood-chip::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+#admin-mood-card .amood-chip.past {
+    border-color: var(--am-border);
+    background: var(--am-raised);
+    color: var(--am-muted);
+}
+
+#admin-mood-card .amood-note {
+    margin: 1rem 0;
+    padding: .8rem 1rem;
+    border: 1px solid var(--am-warn-bd);
+    border-left: 4px solid var(--am-warn-fg);
+    border-radius: 12px;
+    background: var(--am-warn-bg);
+    color: var(--am-warn-fg);
+}
+
+#admin-mood-card .amood-close {
+    margin: 1rem 0 1.2rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--am-plan-bd);
+    border-left: 4px solid var(--am-plan-bd);
+    border-radius: 14px;
+    background: var(--am-plan-bg);
+    color: var(--am-text);
+}
+
+#admin-mood-card .amood-close .amood-prog {
+    background: var(--am-track);
+}
+
+/* ----- filters ----- */
+#admin-mood-card .amood-toolbar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: .9rem;
+    margin: 1.1rem 0 1.2rem;
+}
+
+#admin-mood-card .amood-field {
+    min-width: 0;
+    gap: .4rem;
+    font-size: .76rem;
+    font-weight: 600;
+    color: var(--am-muted);
+}
+
+#admin-mood-card .amood-field select,
+#admin-mood-card .amood-input {
+    width: 100%;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: .65rem .9rem;
+    border: 1px solid var(--am-border);
+    border-radius: 12px;
+    background-color: var(--am-raised);
+    color: var(--am-text);
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 600;
+    color-scheme: var(--am-scheme);
+}
+
+#admin-mood-card .amood-field select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.4rem;
+    background-image: linear-gradient(45deg, transparent 50%, var(--am-muted) 50%), linear-gradient(135deg, var(--am-muted) 50%, transparent 50%);
+    background-position: calc(100% - 19px) 50%, calc(100% - 13px) 50%;
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+
+#admin-mood-card .amood-field select:hover {
+    border-color: var(--am-muted);
+}
+
+#admin-mood-card .amood-field select option {
+    background: var(--am-surface);
+    color: var(--am-text);
+}
+
+#admin-mood-card .amood-field select:focus-visible,
+#admin-mood-card .amood-input:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--am-info-fg) 35%, transparent);
+    outline-offset: 1px;
+}
+
+/* ----- summary tiles ----- */
+#admin-mood-card .amood-tiles {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: .85rem;
+    margin-bottom: 1.1rem;
+}
+
+#admin-mood-card .amood-tile {
+    --tone: #4f8ef7;
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    padding: 1.05rem 1.1rem;
+    border: 1px solid var(--am-border);
+    border-radius: 16px;
+    background: var(--am-raised);
+}
+
+#admin-mood-card .amood-tile:nth-child(2) { --tone: #2f9461; }
+#admin-mood-card .amood-tile:nth-child(3) { --tone: #8b6cbd; }
+#admin-mood-card .amood-tile:nth-child(4) { --tone: #cc5a5a; }
+
+#admin-mood-card .amood-tile-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--tone) 18%, transparent);
+    color: color-mix(in srgb, var(--tone) 70%, var(--am-text));
+}
+
+#admin-mood-card .amood-tile-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+#admin-mood-card .amood-tile-body {
+    min-width: 0;
+    flex: 1;
+}
+
+#admin-mood-card .amood-tile-label {
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--am-muted);
+}
+
+#admin-mood-card .amood-tile b {
+    margin: .1rem 0 .15rem;
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--am-text);
+}
+
+#admin-mood-card .amood-meter {
+    height: 6px;
+    margin-top: .6rem;
+    border-radius: 99px;
+    background: var(--am-track);
+    overflow: hidden;
+}
+
+#admin-mood-card .amood-meter i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--tone);
+}
+
+/* ----- mood vs quiz performance ----- */
+#admin-mood-card .amood-corr {
+    margin-bottom: 1.3rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--am-border);
+    border-radius: 16px;
+    background: var(--am-raised);
+}
+
+#admin-mood-card .amood-sub {
+    margin-bottom: .6rem;
+    font-size: .92rem;
+    font-weight: 800;
+    color: var(--am-text);
+}
+
+#admin-mood-card .amood-corr-row {
+    grid-template-columns: minmax(170px, 1.2fr) 2fr minmax(110px, auto);
+    padding: .45rem 0;
+    color: var(--am-text);
+}
+
+#admin-mood-card .amood-corr-row + .amood-corr-row {
+    border-top: 1px solid var(--am-border);
+}
+
+#admin-mood-card .amood-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: .55rem;
+    border-radius: 50%;
+}
+
+#admin-mood-card .amood-corr .amood-bar {
+    height: 10px;
+    background: var(--am-track);
+}
+
+#admin-mood-card .amood-corr .amood-bar i {
+    background: var(--tone, #4f8ef7);
+    border-radius: 6px;
+}
+
+#admin-mood-card .amood-corr-val {
+    justify-self: end;
+    font-size: .85rem;
+    font-weight: 800;
+    color: var(--am-text);
+}
+
+#admin-mood-card .amood-corr-val.na {
+    padding: .2rem .7rem;
+    border-radius: 99px;
+    background: var(--am-track);
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--am-muted);
+}
+
+/* ----- tabs as a segmented control ----- */
+#admin-mood-card .amood-tabs {
+    display: inline-flex;
+    gap: .25rem;
+    padding: .3rem;
+    margin-bottom: 1.1rem;
+    border: 1px solid var(--am-border);
+    border-radius: 999px;
+    background: var(--am-raised);
+}
+
+#admin-mood-card .amood-tab {
+    margin: 0;
+    padding: .5rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--am-muted);
+    font-weight: 600;
+}
+
+#admin-mood-card .amood-tab:hover:not(.active) {
+    color: var(--am-text);
+}
+
+#admin-mood-card .amood-tab.active {
+    border-color: var(--xb-bd, var(--am-border));
+    background: var(--xb-bg, var(--am-info-bg));
+    color: var(--xb-fg, var(--am-info-fg));
+    font-weight: 700;
+}
+
+#admin-mood-card .amood-tab:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--am-info-fg) 35%, transparent);
+    outline-offset: 2px;
+}
+
+#admin-mood-card .amood-count {
+    background: var(--am-track);
+    color: inherit;
+}
+
+#admin-mood-card .amood-count.alert {
+    background: #cc5a5a;
+    color: #fff;
+}
+
+/* ----- legend ----- */
+#admin-mood-card #amood-tabpanel .amood-legend {
+    gap: .5rem;
+    margin-bottom: .9rem;
+}
+
+#admin-mood-card #amood-tabpanel .amood-legend > span {
+    padding: .25rem .7rem;
+    margin: 0;
+    border: 1px solid var(--am-border);
+    border-radius: 99px;
+    background: var(--am-raised);
+    color: var(--am-muted);
+}
+
+/* ----- rows ----- */
+/* The older rule "#amood-tabpanel > * > *" gave every grandchild its own card look.
+   This neutralises it; the specific rules below put back what each part needs. */
+#admin-mood-card #amood-tabpanel > * > * {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+#admin-mood-card .amood-row {
+    gap: 1rem;
+    margin: 0 0 .65rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--am-border);
+    border-left: 4px solid var(--tone, var(--am-border));
+    border-radius: 16px;
+    background: var(--am-raised);
+    color: var(--am-text);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+#admin-mood-card .amood-row:hover {
+    box-shadow: var(--am-shadow);
+}
+
+#admin-mood-card .amood-row.is-empty {
+    border-style: dashed;
+    border-left-style: solid;
+    background: transparent;
+}
+
+#admin-mood-card #amood-tabpanel .amood-row-title {
+    display: flex;
+    align-items: baseline;
+    gap: .6rem;
+    flex-wrap: wrap;
+    margin-bottom: .2rem;
+}
+
+#admin-mood-card .amood-row-title strong {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--am-text);
+}
+
+#admin-mood-card #amood-tabpanel .amood-state-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--am-track);
+    color: var(--am-muted);
+}
+
+#admin-mood-card #amood-tabpanel .amood-state-icon.lock {
+    background: var(--am-warn-bg);
+    color: var(--am-warn-fg);
+}
+
+#admin-mood-card .amood-state-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+#admin-mood-card #amood-tabpanel .amood-state {
+    margin-left: auto;
+    padding: .28rem .75rem;
+    border-radius: 99px;
+    background: var(--am-track);
+    color: var(--am-muted);
+    font-size: .72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+#admin-mood-card #amood-tabpanel .amood-state.lock {
+    background: var(--am-warn-bg);
+    color: var(--am-warn-fg);
+}
+
+#admin-mood-card #amood-tabpanel .amood-score {
+    margin-left: auto;
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--tone, var(--am-text));
+    white-space: nowrap;
+}
+
+#admin-mood-card .amood-score small {
+    margin-left: .1rem;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--am-muted);
+}
+
+#admin-mood-card .amood-dist {
+    gap: 2px;
+    height: 10px;
+}
+
+#admin-mood-card .amood-dist > div {
+    border-radius: 3px;
+}
+
+/* ----- follow-up rows ----- */
+#admin-mood-card #amood-tabpanel .amood-avatar {
+    background: linear-gradient(135deg, #4f8ef7, #7c5cbf);
+    border-radius: 50%;
+}
+
+#admin-mood-card #amood-tabpanel .amood-pill {
+    padding: .2rem .7rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+}
+
+#admin-mood-card #amood-tabpanel .amood-pill.new,
+#admin-mood-card #amood-tabpanel .amood-pill.warn {
+    border-color: var(--am-bad-fg);
+    background: var(--am-bad-bg);
+    color: var(--am-bad-fg);
+}
+
+#admin-mood-card #amood-tabpanel .amood-pill.contacted,
+#admin-mood-card #amood-tabpanel .amood-pill.wait {
+    border-color: var(--am-warn-bd);
+    background: var(--am-warn-bg);
+    color: var(--am-warn-fg);
+}
+
+#admin-mood-card #amood-tabpanel .amood-pill.referred {
+    border-color: var(--am-info-fg);
+    background: var(--am-info-bg);
+    color: var(--am-info-fg);
+}
+
+#admin-mood-card #amood-tabpanel .amood-pill.resolved,
+#admin-mood-card #amood-tabpanel .amood-pill.ok {
+    border-color: var(--am-ok-bd);
+    background: var(--am-ok-bg);
+    color: var(--am-ok-fg);
+}
+
+#admin-mood-card .amood-actions .amood-input {
+    width: auto;
+}
+
+#admin-mood-card .amood-actions select.amood-input {
+    flex: 0 0 150px;
+}
+
+/* ----- pagination ----- */
+#admin-mood-card .amood-pg {
+    border: 1px solid var(--am-border);
+    background: var(--am-raised);
+    color: var(--am-text);
+}
+
+#admin-mood-card .amood-pg:hover:not(:disabled):not(.active) {
+    background: var(--am-track);
+}
+
+#admin-mood-card .amood-pg.active {
+    border-color: var(--xb-bd, var(--am-border));
+    background: var(--xb-bg, var(--am-info-bg));
+    color: var(--xb-fg, var(--am-info-fg));
+}
+
+#admin-mood-card .amood-pg.gap {
+    border: 0;
+    background: none;
+}
+
+#admin-mood-card .amood-empty {
+    padding: 1.6rem 0;
+    color: var(--am-muted);
+}
+
+@media (max-width: 640px) {
+    #admin-mood-card .amood-card {
+        padding: 1.1rem;
+    }
+    #admin-mood-card .amood-tabs {
+        display: flex;
+        width: 100%;
+        box-sizing: border-box;
+        overflow-x: auto;
+    }
+    #admin-mood-card .amood-corr-row {
+        grid-template-columns: 1fr;
+    }
+    #admin-mood-card .amood-corr-val {
+        justify-self: start;
+    }
+    #admin-mood-card #amood-tabpanel .amood-state,
+    #admin-mood-card #amood-tabpanel .amood-score {
+        margin-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #admin-mood-card .amood-row {
+        transition: none;
+    }
+}

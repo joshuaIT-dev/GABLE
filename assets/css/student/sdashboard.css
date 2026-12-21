@@ -23,3 +23,9 @@ body.student-dashboard-page{min-height:100vh;background:#111b2d;color:#eaf1fc;di
 .sdash-card header{margin-bottom:11px}
 .sdash-login-link{display:inline-block;margin-left:6px;color:#d8eafb;font-weight:600}
 @media(max-width:850px){.sdash-main{padding-top:18px;padding-bottom:24px}}
+
+/* Graduation cap: visible in the current and dark color modes */
+:root:is([data-theme="current"], [data-theme="dark"]) body.student-dashboard-page .sdash-card [data-lucide="graduation-cap"] {
+    color: #eaf1fc !important;
+    stroke: currentColor !important;
+}

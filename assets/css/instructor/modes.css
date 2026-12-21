@@ -1011,3 +1011,250 @@ html[data-theme="dark"] body.instructor-portal .quick-icon-deep-blue,
 html[data-theme="dark"] body.instructor-portal .quick-icon-deep-blue > .lucide,
 html[data-theme="current"] body.instructor-portal .quick-icon-deep-blue,
 html[data-theme="current"] body.instructor-portal .quick-icon-deep-blue > .lucide { color:#fff !important; stroke:#fff !important; }
+
+/* Subject / Homework tags: the base style is a white translucent pill,
+   which disappears on a light card. Give them a visible light-theme pill. */
+html[data-theme="light"] body.instructor-portal .quiz-card :is(.tag-subject, .tag-hw) {
+  color: #344054;
+  background: #eef2f7;
+  border-color: #d6dfeb;
+}
+
+/* Max XP strip: was a fixed dark navy block. Now a soft tint of the card's
+   own accent (purple = team, blue = solo, green = homework). */
+html[data-theme="light"] body.instructor-portal .quiz-card .quiz-xp-row {
+  background: rgba(var(--quiz-rgb), .10);
+  border-color: rgba(var(--quiz-rgb), .30);
+}
+html[data-theme="light"] body.instructor-portal .quiz-card .quiz-xp-row .qxp-label { color: #475467 !important; }
+html[data-theme="light"] body.instructor-portal .quiz-card .quiz-xp-row .qxp-val   { color: var(--quiz-accent) !important; }
+
+/* Card background: in current/dark the card has NO solid fill of its own, only a
+   faint tint of its accent colour over the page, a soft glow and no drop shadow
+   (see workspace.css). Light mode used a solid white surface plus a drop shadow,
+   so it looked opaque. Match the other modes: tint only, page shows through. */
+html[data-theme="light"] body.instructor-portal .quiz-card,
+html[data-theme="light"] body.instructor-portal .quiz-card:has(.tag-team),
+html[data-theme="light"] body.instructor-portal .quiz-card.solo,
+html[data-theme="light"] body.instructor-portal .quiz-card:has(.tag-hw) {
+  background: linear-gradient(rgba(var(--quiz-rgb), .06), rgba(var(--quiz-rgb), .06));
+  border-color: rgba(var(--quiz-rgb), .30);
+  box-shadow: 0 0 20px rgba(var(--quiz-rgb), .04);
+}
+/* Hover / focus: slightly stronger tint and glow, as in current and dark. */
+html[data-theme="light"] body.instructor-portal .quiz-card:is(:hover, :focus-within) {
+  background: linear-gradient(rgba(var(--quiz-rgb), .11), rgba(var(--quiz-rgb), .06));
+  border-color: rgba(var(--quiz-rgb), .55);
+  box-shadow: 0 0 26px rgba(var(--quiz-rgb), .14);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   QUIZ CARDS — LIGHT MODE FIX
+   Paste at the VERY BOTTOM of the theme CSS (after all existing rules).
+   Every selector starts with html[data-theme="light"], so "current" and
+   "dark" are not affected.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Subject / Homework tags: the base style is a white translucent pill,
+   which disappears on a light card. Give them a visible light-theme pill. */
+html[data-theme="light"] body.instructor-portal .quiz-card :is(.tag-subject, .tag-hw) {
+  color: #344054;
+  background: #eef2f7;
+  border-color: #d6dfeb;
+}
+
+/* Max XP strip: was a fixed dark navy block. Now a soft tint of the card's
+   own accent (purple = team, blue = solo, green = homework). */
+html[data-theme="light"] body.instructor-portal .quiz-card .quiz-xp-row {
+  background: rgba(var(--quiz-rgb), .10);
+  border-color: rgba(var(--quiz-rgb), .30);
+}
+html[data-theme="light"] body.instructor-portal .quiz-card .quiz-xp-row .qxp-label { color: #475467 !important; }
+html[data-theme="light"] body.instructor-portal .quiz-card .quiz-xp-row .qxp-val   { color: var(--quiz-accent) !important; }
+
+/* Card background: in current/dark the card has NO solid fill of its own, only a
+   faint tint of its accent colour over the page, a soft glow and no drop shadow
+   (see workspace.css). Light mode used a solid white surface plus a drop shadow,
+   so it looked opaque. Match the other modes: tint only, page shows through. */
+html[data-theme="light"] body.instructor-portal .quiz-card,
+html[data-theme="light"] body.instructor-portal .quiz-card:has(.tag-team),
+html[data-theme="light"] body.instructor-portal .quiz-card.solo,
+html[data-theme="light"] body.instructor-portal .quiz-card:has(.tag-hw) {
+  background: linear-gradient(rgba(var(--quiz-rgb), .06), rgba(var(--quiz-rgb), .06));
+  border-color: rgba(var(--quiz-rgb), .30);
+  box-shadow: 0 0 20px rgba(var(--quiz-rgb), .04);
+}
+/* Hover / focus: slightly stronger tint and glow, as in current and dark. */
+html[data-theme="light"] body.instructor-portal .quiz-card:is(:hover, :focus-within) {
+  background: linear-gradient(rgba(var(--quiz-rgb), .11), rgba(var(--quiz-rgb), .06));
+  border-color: rgba(var(--quiz-rgb), .55);
+  box-shadow: 0 0 26px rgba(var(--quiz-rgb), .14);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MY STUDENTS — section header ("BSIT 3A" / "5 students")
+   .sec-meta is a <div>, so the light-mode text rules (which only list
+   h2/h3/p/span/small/strong) never reached it and it stayed white on a
+   pale header. Light mode only.
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="light"] body.instructor-portal .section-block-header .sec-meta {
+  color: #667085;
+}
+
+html[data-theme="light"] body.instructor-portal .quiz-card :is(.tag-subject, .tag-hw) {
+  color: #344054;
+  background: #eef2f7;
+  border-color: #d6dfeb;
+}
+
+/* Max XP strip: was a fixed dark navy block. Now a soft tint of the card's
+   own accent (purple = team, blue = solo, green = homework). */
+html[data-theme="light"] body.instructor-portal .quiz-card .quiz-xp-row {
+  background: rgba(var(--quiz-rgb), .10);
+  border-color: rgba(var(--quiz-rgb), .30);
+}
+html[data-theme="light"] body.instructor-portal .quiz-card .quiz-xp-row .qxp-label { color: #475467 !important; }
+html[data-theme="light"] body.instructor-portal .quiz-card .quiz-xp-row .qxp-val   { color: var(--quiz-accent) !important; }
+
+/* Card background: in current/dark the card has NO solid fill of its own, only a
+   faint tint of its accent colour over the page, a soft glow and no drop shadow
+   (see workspace.css). Light mode used a solid white surface plus a drop shadow,
+   so it looked opaque. Match the other modes: tint only, page shows through. */
+html[data-theme="light"] body.instructor-portal .quiz-card,
+html[data-theme="light"] body.instructor-portal .quiz-card:has(.tag-team),
+html[data-theme="light"] body.instructor-portal .quiz-card.solo,
+html[data-theme="light"] body.instructor-portal .quiz-card:has(.tag-hw) {
+  background: linear-gradient(rgba(var(--quiz-rgb), .06), rgba(var(--quiz-rgb), .06));
+  border-color: rgba(var(--quiz-rgb), .30);
+  box-shadow: 0 0 20px rgba(var(--quiz-rgb), .04);
+}
+/* Hover / focus: slightly stronger tint and glow, as in current and dark. */
+html[data-theme="light"] body.instructor-portal .quiz-card:is(:hover, :focus-within) {
+  background: linear-gradient(rgba(var(--quiz-rgb), .11), rgba(var(--quiz-rgb), .06));
+  border-color: rgba(var(--quiz-rgb), .55);
+  box-shadow: 0 0 26px rgba(var(--quiz-rgb), .14);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MY STUDENTS — section header ("BSIT 3A" / "5 students")
+   .sec-meta is a <div>, so the light-mode text rules (which only list
+   h2/h3/p/span/small/strong) never reached it and it stayed white on a
+   pale header. Light mode only.
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="light"] body.instructor-portal .section-block-header .sec-meta {
+  color: #667085;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MY STUDENTS — "Semester Subjects (Your Teaching Load)" bullets
+   .tl-dot is a 6px circle filled with translucent WHITE, so it vanished on
+   the pale light-mode rows. Light mode only.
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="light"] body.instructor-portal .tl-dot {
+  background: #7d8799;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   QUIZ CARDS — LIGHT MODE FIX
+   Paste at the VERY BOTTOM of the theme CSS (after all existing rules).
+   Every selector starts with html[data-theme="light"], so "current" and
+   "dark" are not affected.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Subject / Homework tags: the base style is a white translucent pill,
+   which disappears on a light card. Give them a visible light-theme pill. */
+html[data-theme="light"] body.instructor-portal .quiz-card :is(.tag-subject, .tag-hw) {
+  color: #344054;
+  background: #eef2f7;
+  border-color: #d6dfeb;
+}
+
+/* Max XP strip: was a fixed dark navy block. Now a soft tint of the card's
+   own accent (purple = team, blue = solo, green = homework). */
+html[data-theme="light"] body.instructor-portal .quiz-card .quiz-xp-row {
+  background: rgba(var(--quiz-rgb), .10);
+  border-color: rgba(var(--quiz-rgb), .30);
+}
+html[data-theme="light"] body.instructor-portal .quiz-card .quiz-xp-row .qxp-label { color: #475467 !important; }
+html[data-theme="light"] body.instructor-portal .quiz-card .quiz-xp-row .qxp-val   { color: var(--quiz-accent) !important; }
+
+/* Card background: in current/dark the card has NO solid fill of its own, only a
+   faint tint of its accent colour over the page, a soft glow and no drop shadow
+   (see workspace.css). Light mode used a solid white surface plus a drop shadow,
+   so it looked opaque. Match the other modes: tint only, page shows through. */
+html[data-theme="light"] body.instructor-portal .quiz-card,
+html[data-theme="light"] body.instructor-portal .quiz-card:has(.tag-team),
+html[data-theme="light"] body.instructor-portal .quiz-card.solo,
+html[data-theme="light"] body.instructor-portal .quiz-card:has(.tag-hw) {
+  background: linear-gradient(rgba(var(--quiz-rgb), .06), rgba(var(--quiz-rgb), .06));
+  border-color: rgba(var(--quiz-rgb), .30);
+  box-shadow: 0 0 20px rgba(var(--quiz-rgb), .04);
+}
+/* Hover / focus: slightly stronger tint and glow, as in current and dark. */
+html[data-theme="light"] body.instructor-portal .quiz-card:is(:hover, :focus-within) {
+  background: linear-gradient(rgba(var(--quiz-rgb), .11), rgba(var(--quiz-rgb), .06));
+  border-color: rgba(var(--quiz-rgb), .55);
+  box-shadow: 0 0 26px rgba(var(--quiz-rgb), .14);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MY STUDENTS — section header ("BSIT 3A" / "5 students")
+   .sec-meta is a <div>, so the light-mode text rules (which only list
+   h2/h3/p/span/small/strong) never reached it and it stayed white on a
+   pale header. Light mode only.
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="light"] body.instructor-portal .section-block-header .sec-meta {
+  color: #667085;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MY STUDENTS — "Semester Subjects (Your Teaching Load)" bullets
+   .tl-dot is a 6px circle filled with translucent WHITE, so it vanished on
+   the pale light-mode rows. Light mode only.
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="light"] body.instructor-portal .tl-dot {
+  background: #7d8799;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ANALYTICS TAB
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* (2) Icons invisible in current + dark.
+   An existing rule forces every analytics icon to dark navy (#173a5e) in ALL
+   three modes: right on light, but navy-on-navy/black on current and dark.
+   Keep navy for light (untouched) and use white for current + dark, the same
+   as the quick-card icons. */
+html:is([data-theme="dark"],[data-theme="current"]) body.instructor-portal #panel-analytics :is(.metric-icon,.analytics-panel-title,.ci-card) :is(svg,.lucide,[data-lucide]):not(button *) {
+  color: #fff !important;
+  stroke: #fff !important;
+}
+/* (icons inside buttons are excluded on purpose: a button has its own background,
+   so its icon colour is set together with the button, not here) */
+
+/* (3) Metric cards: icon beside its label instead of stacked above it.
+   Applies to Total Students, Avg Class Score, Teaching XP, Quiz Completion
+   in every mode; the value and sub-text keep the full card width below. */
+body.instructor-portal #panel-analytics .metric-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-content: start;
+  column-gap: 10px;
+}
+body.instructor-portal #panel-analytics .metric-card .metric-icon.lucide-icon {
+  grid-column: 1;
+  grid-row: 1;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 0;
+}
+body.instructor-portal #panel-analytics .metric-card .metric-label {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+body.instructor-portal #panel-analytics .metric-card :is(.metric-val, .metric-sub, .metric-up) {
+  grid-column: 1 / -1;
+}
+body.instructor-portal #panel-analytics .metric-card .metric-val { margin-top: 12px; }

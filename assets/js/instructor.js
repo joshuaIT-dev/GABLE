@@ -8497,20 +8497,20 @@ function renderInstrLeaderboard() {
 
 
     // =====================================================
-    // SORT BY XP — HIGHEST FIRST
+    // SORT BY AVERAGE SCORE — HIGHEST FIRST
     // =====================================================
 
     list.sort((a, b) => {
 
-        const xpDifference =
-            Number(b.xp || 0) - Number(a.xp || 0);
+        const scoreDifference =
+            Number(b.score || 0) - Number(a.score || 0);
 
-        // If XP is tied, use average score
-        if (xpDifference !== 0) {
-            return xpDifference;
+        // If average score is tied, use XP
+        if (scoreDifference !== 0) {
+            return scoreDifference;
         }
 
-        return Number(b.score || 0) - Number(a.score || 0);
+        return Number(b.xp || 0) - Number(a.xp || 0);
 
     });
 
@@ -8571,7 +8571,7 @@ function renderInstrLeaderboard() {
                             ${crown}
 
                             <div
-                                class="podium-avatar ${studentFrameClass(s.level_xp ?? s.xp)}"
+                                class="podium-avatar"
                                 style="background:${avatarColors[i % avatarColors.length]}"
                             >
                                 ${initials}
@@ -8582,7 +8582,7 @@ function renderInstrLeaderboard() {
                             </div>
 
                             <div class="podium-xp">
-                                ⭐ ${Number(s.xp || 0).toLocaleString()}
+                                ${Number(s.score || 0)}%
                             </div>
 
                             <div class="podium-base ${baseCls}">
@@ -8628,8 +8628,6 @@ function renderInstrLeaderboard() {
     // RENDER TABLE
     // =====================================================
 
-    const highlightedTopCount = instrLbSection === 'All' ? 5 : 3;
-
     tbody.innerHTML =
         list.map((s, i) => {
 
@@ -8668,7 +8666,7 @@ function renderInstrLeaderboard() {
 
             return `
                 <div
-                    class="lb-row ${rank <= highlightedTopCount ? 'lb-top lb-top-' + rank : ''}"
+                    class="lb-row ${rank <= 3 ? 'lb-top' : ''}"
                     onclick="openStudentDetail(${students.indexOf(s)})"
                 >
 
@@ -8680,7 +8678,7 @@ function renderInstrLeaderboard() {
                     <div class="lb-student">
 
                         <div
-                            class="lb-s-avatar ${studentFrameClass(s.level_xp ?? s.xp)}"
+                            class="lb-s-avatar"
                             style="background:${avatarColors[i % avatarColors.length]}"
                         >
                             ${initials}

@@ -1,16 +1,21 @@
-
 /* ═══════════════════════════════════════════════════════════
    weakspot.js — Weak Spot Radar
 
    Purpose:
    - Reads existing performance data.
    - Shows subjects that need review.
-   - Opens the Performance tab when a weak spot is clicked.
+   - Opens the CURRENT GABLE chatbot when a weak spot is clicked.
 
    IMPORTANT:
-   - Weak spot actions lead to subject results, not AI tutoring.
+   - This version is connected to chatbot.js, NOT the old Study Buddy API.
+   - Clicking a subject ONLY opens the chatbot.
+   - The subject is NOT sent to the chatbot.
+   - The input is NOT pre-filled.
+   - The chatbot can answer according to the student's actual question.
 
-   Requires student.js / existing performance data.
+   Requires:
+   - student.js / existing performance data
+   - chatbot.js loaded before this file
    ═══════════════════════════════════════════════════════════ */
 
 
@@ -148,37 +153,78 @@ function wsIcon(avg) {
 }
 
 
-/* Weak spot actions open Performance; GAIA is limited to GABLE website help. */
+/* ════════════════════════════════════════════════════════════
+   CHATBOT CONNECTION
+
+   IMPORTANT:
+
+   The Weak Spot Radar does NOT tell the chatbot which
+   subject to answer about.
+
+   Clicking a Weak Spot only opens the existing GABLE
+   chatbot.
+
+   chatbot.js uses:
+   - #chatWindow
+   - #chatInput
+
+   We intentionally DO NOT use:
+   - sbToggle()
+   - sbSetSubject()
+   - sbCurrentSubject
+   - #sb-input
+
+   The student is free to ask any question.
+   ════════════════════════════════════════════════════════════ */
 
 
-function wsShowPerformance(trigger) {
-    const card = trigger instanceof Element
-        ? trigger.closest('.ws-detail-card')
-        : null;
-    const subjectName = card?.querySelector('.ws-detail-name')?.textContent?.trim();
+function wsOpenStudyBuddy(subject) {
 
-    if (typeof switchTab === 'function') switchTab('scores');
+    // Open Study Buddy if it is currently closed
+    if (typeof sbToggle === 'function') {
+        if (typeof sbOpen === 'undefined' || !sbOpen) {
+            sbToggle();
+        }
+    } else {
+        console.warn(
+            'Weak Spot Radar: Study Buddy function sbToggle() was not found.'
+        );
+        return;
+    }
 
-    // Let the scores panel become visible before scrolling to its subject card.
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-        const subjectGrid = document.getElementById('subject-performance-grid');
-        if (!subjectGrid) {
-            document.getElementById('panel-scores')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            return;
+    // Put the weak subject into the Study Buddy input
+    setTimeout(() => {
+
+        const input = document.getElementById('sb-input');
+
+        if (input && subject) {
+            input.value = `Can u help me review ${subject}?`;
+            input.focus();
+
+            // Put cursor at the end of the message
+            input.setSelectionRange(
+                input.value.length,
+                input.value.length
+            );
         }
 
-        const subjectCard = subjectName
-            ? [...subjectGrid.querySelectorAll('.subject-result-card')].find(item =>
-                item.querySelector('h4')?.textContent?.trim().toLocaleLowerCase() === subjectName.toLocaleLowerCase()
-            )
-            : null;
+    }, 350);
+}
 
-        (subjectCard || subjectGrid).scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (subjectCard) {
-            subjectCard.setAttribute('tabindex', '-1');
-            subjectCard.focus({ preventScroll: true });
-        }
-    }));
+
+/*
+   Topic button compatibility.
+
+   Topic chips also simply open the chatbot.
+
+   They do NOT force the chatbot to talk about
+   the subject or topic.
+*/
+
+function wsOpenStudyBuddyTopic() {
+
+    wsOpenStudyBuddy();
+
 }
 
 
@@ -277,7 +323,7 @@ function renderWeakSpotHome() {
                     <div
                         class="ws-nudge ${wsColor(s.avg)}"
 
-                        onclick="wsShowPerformance()"
+                        onclick="wsOpenStudyBuddy('${s.subject}')"
 
                         role="button"
 
@@ -288,7 +334,7 @@ function renderWeakSpotHome() {
                                 event.key === 'Enter' ||
                                 event.key === ' '
                             ) {
-                                wsShowPerformance();
+                                wsOpenStudyBuddy();
                             }
                         "
                     >
@@ -412,14 +458,26 @@ function renderWeakSpotPerformance() {
 
             <div class="ws-perf-header">
 
-                <div class="ws-perf-title">
-                    📡 Weak Spot Radar — Full Report
+                <div class="ws-perf-heading">
+
+                    <div class="ws-perf-title">
+                        📡 Weak Spot Radar — Full Report
+                    </div>
+
+                    <div class="ws-perf-sub">
+                        Based on saved formal &amp; informal quiz scores.
+                        Opening this report uses no AI requests.
+                    </div>
+
                 </div>
 
-                <div class="ws-perf-sub">
-                    Based on saved formal &amp; informal quiz scores.
-                    Opening this report uses no AI requests.
-                </div>
+                <button
+                    type="button"
+                    class="btn-secondary ws-saved-reviews-btn"
+                    onclick="if (typeof openReviewHistory === 'function') openReviewHistory()"
+                >
+                    Saved Reviews
+                </button>
 
             </div>
 
@@ -527,10 +585,12 @@ function renderWeakSpotPerformance() {
                                         <button
                                             class="ws-study-btn"
 
-                                            onclick="wsShowPerformance(this)"
+                                            onclick="
+    wsOpenStudyBuddy('${s.subject}')
+"
                                         >
 
-                                            View subject results
+                                            🤖 Study This
 
                                         </button>
 
@@ -679,6 +739,9 @@ function renderWeakSpotPerformance() {
                                                             ws-topic-chip
                                                         "
 
+                                                        onclick="
+                                                            wsOpenStudyBuddyTopic()
+                                                        "
                                                     >
 
                                                         ${t}

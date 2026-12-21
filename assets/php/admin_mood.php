@@ -22,6 +22,16 @@ if (!$adminId) {
 function mood_norm(string $s): string {
     return strtolower(preg_replace('/^section\s+/i', '', trim($s)));
 }
+/** Admin display name for a section, e.g. "BSIT 3A". Falls back to the old code if a part is missing. */
+function mood_section_label(array $r): string {
+    $program = trim((string)($r['program'] ?? ''));
+    $year    = trim((string)($r['year_level'] ?? ''));
+    $block   = trim((string)($r['block'] ?? ''));
+    if ($program === '' || $program === '0' || $year === '' || $year === '0' || $block === '') {
+        return student_section_code($r);
+    }
+    return $program . ' ' . $year . $block;
+}
 function fail(int $code, string $msg): void {
     http_response_code($code);
     echo json_encode(['success' => false, 'message' => $msg]);
@@ -95,7 +105,7 @@ try {
     $enrolled = []; $collegeEnrolled = []; $activeTotal = 0;
     $res = $db->query("SELECT college, program, year_level, block FROM student WHERE status = 'Active'");
     foreach ($res->fetch_all(MYSQLI_ASSOC) as $r) {
-        $code = student_section_code($r);
+        $code = mood_section_label($r);
         $key  = mood_norm($code);
         $college = trim((string)$r['college']) ?: 'Unassigned';
         $optColleges[$college] = true;
@@ -132,7 +142,7 @@ try {
     $sec = []; $col = []; $students = [];
     $totalSum = 0; $totalN = 0;
     foreach ($rows as $r) {
-        $key = mood_norm(student_section_code($r));
+        $key = mood_norm(mood_section_label($r));
         $college = trim((string)$r['college']) ?: 'Unassigned';
         if ($fCollege !== '' && $college !== $fCollege) continue;
         if ($fSection !== '' && $key !== $fSection) continue;
@@ -154,7 +164,7 @@ try {
         $students[$sid] ??= [
             'student_number' => $r['student_number'], 'email' => $r['institutional_email'],
             'name' => trim($r['first_name'] . ' ' . $r['last_name']),
-            'college' => $college, 'section' => student_section_code($r),
+            'college' => $college, 'section' => mood_section_label($r),
             'last_at' => $r['created_at'], 'moods' => [],
         ];
         $students[$sid]['moods'][] = $m;   // newest first

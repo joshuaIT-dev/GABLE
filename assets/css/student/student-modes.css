@@ -502,7 +502,7 @@
 :root[data-theme="current"] .student-portal .sb-msg-bubble strong { color: #fff; }
 
 /* Quick help links are distinct, tappable actions in the study guide. */
-:root[data-theme="light"] .student-portal .sb-study-options {
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options {
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -513,7 +513,7 @@
   border-top: 1px solid #e5e9f0;
   overflow-x: clip;
 }
-:root[data-theme="light"] .student-portal .sb-study-options summary {
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -533,27 +533,27 @@
   cursor: pointer;
   transition: background .16s ease, border-color .16s ease, box-shadow .16s ease;
 }
-:root[data-theme="light"] .student-portal .sb-study-options summary:hover {
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options summary:hover {
   background: #f1eafb;
   border-color: #d3c2eb;
 }
-:root[data-theme="light"] .student-portal .sb-study-options summary:focus-visible {
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options summary:focus-visible {
   outline: 3px solid rgba(112,69,192,.2);
   outline-offset: 2px;
 }
-:root[data-theme="light"] .student-portal .sb-study-options .sb-help-title {
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options .sb-help-title {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
-:root[data-theme="light"] .student-portal .sb-study-options .sb-help-title > span {
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options .sb-help-title > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:root[data-theme="light"] .student-portal .sb-study-options .sb-help-title > :is(i,svg) {
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options .sb-help-title > :is(i,svg) {
   display: grid;
   place-items: center;
   width: 30px;
@@ -563,13 +563,13 @@
   color: #7045c0;
   background: #ece4f7;
 }
-:root[data-theme="light"] .student-portal .sb-study-options .sb-help-title svg {
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options .sb-help-title svg {
   width: 16px;
   height: 16px;
   stroke-width: 2;
 }
-:root[data-theme="light"] .student-portal .sb-study-options summary::-webkit-details-marker { display: none; }
-:root[data-theme="light"] .student-portal .sb-study-options summary::after {
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options summary::-webkit-details-marker { display: none; }
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options summary::after {
   content: '';
   width: 7px;
   height: 7px;
@@ -579,8 +579,8 @@
   transform: rotate(45deg) translateY(-2px);
   transition: transform .16s ease;
 }
-:root[data-theme="light"] .student-portal .sb-study-options[open] summary::after { transform: rotate(225deg) translateY(-2px); }
-:root[data-theme="light"] .student-portal .sb-study-options button {
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options[open] summary::after { transform: rotate(225deg) translateY(-2px); }
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -599,20 +599,22 @@
   font-weight: 500;
   transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
 }
-:root[data-theme="light"] .student-portal .sb-study-options button::after {
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options button::after {
   content: "\2192";
   color: #7045c0;
   font-size: 1rem;
   line-height: 1;
 }
-:root[data-theme="light"] .student-portal .sb-study-options button:hover,
-:root[data-theme="light"] .student-portal .sb-study-options button:focus-visible {
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options button:hover,
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options button:focus-visible {
   color: #4e3482;
   background: #f5f1fc;
   border-color: #c7b7e9;
   outline: none;
 }
-:root[data-theme="light"] .student-portal .sb-study-options button:active { transform: translateY(1px); }
+:root:is([data-theme="light"],[data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options button:active { transform: translateY(1px); }
+/* Lighter arrows so they stay readable on dark backgrounds. */
+:root:is([data-theme="current"],[data-theme="dark"]) .student-portal .sb-study-options :is(summary,button)::after { color: #b9a1f5; border-color: #b9a1f5; }
 
 /* Reached levels keep their green status tint in Light mode. */
 :root[data-theme="light"] .student-portal #panel-xp .level-milestone.reached:not(.current) { color: #176b3b; background: #e8f6ed; border-color: #8ac9a1; }
@@ -872,3 +874,15 @@
 :root[data-theme="light"] .student-portal #panel-home .perf-section-icon > :is(svg,.lucide,[data-lucide]) { color: #244a73 !important; stroke: #244a73 !important; }
 
 body.student-portal #panel-leaderboard .leaderboard-card .lb-row.lb-top { background: var(--lb-tint) !important; border-color: var(--lb-accent) !important; border-left-width: 4px !important; }
+
+/* Dashboard: My subjects icons in current mode */
+:root[data-theme="current"] body.student-dashboard-page .student-subject-icon > :is(svg,.lucide) {
+    color: #b8d6f4 !important;
+    stroke: #b8d6f4 !important;
+}
+
+/* Dashboard: graduation cap in current and dark modes */
+:root:is([data-theme="current"],[data-theme="dark"]) body.student-dashboard-page .sdash-card > header > [data-lucide="graduation-cap"] {
+    color: #a9c9e9 !important;
+    stroke: #a9c9e9 !important;
+}

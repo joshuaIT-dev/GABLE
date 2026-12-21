@@ -2446,6 +2446,18 @@ const amoodState = {
   tab: 'sections', perPage: 10, page: { sec: 1, col: 1, flag: 1, ins: 1 }
 };
 
+const AMOOD_ICONS = {
+  checkin: '<path d="M8 2h8v4H8z"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+  mood:    '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
+  people:  '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  heart:   '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  lock:    '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  clock:   '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
+};
+function amoodIcon(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AMOOD_ICONS[name]}</svg>`;
+}
+
 (function amoodInjectCss() {
   if (document.getElementById('amood-css')) return;
   const css = document.createElement('style');
@@ -2550,17 +2562,17 @@ function amoodGo(key, page) {
   if (key === 'ins') amoodRenderClose(); else amoodRenderTab();
 }
 
-/* ----- rows ----- */
 function amoodGroupRow(title, meta, g, minGroup, withTrend) {
-  const head = `<strong>${annEscape(title)}</strong>${meta ? ` <span class="amood-muted">${annEscape(meta)}</span>` : ''}`;
-  if (!g.responded) return `<div class="amood-row"><div class="amood-grow">${head}<div class="amood-muted">No check-ins yet • ${g.enrolled} enrolled</div></div></div>`;
-  if (g.hidden) return `<div class="amood-row"><div class="amood-grow">${head}<div class="amood-muted">Only ${g.responded} responded. Hidden until at least ${minGroup} respond, to protect privacy.</div></div></div>`;
+  const head = `<div class="amood-row-title"><strong>${annEscape(title)}</strong>${meta ? `<span class="amood-muted">${annEscape(meta)}</span>` : ''}</div>`;
+  if (!g.responded) return `<div class="amood-row is-empty"><span class="amood-state-icon">${amoodIcon('clock')}</span><div class="amood-grow">${head}<div class="amood-muted">No check-ins yet • ${g.enrolled} enrolled</div></div><span class="amood-state">No check-ins</span></div>`;
+  if (g.hidden) return `<div class="amood-row is-empty"><span class="amood-state-icon lock">${amoodIcon('lock')}</span><div class="amood-grow">${head}<div class="amood-muted">Only ${g.responded} responded. Hidden until at least ${minGroup} respond, to protect privacy.</div></div><span class="amood-state lock">Private</span></div>`;
   const pct = g.enrolled ? Math.round(g.responded / g.enrolled * 100) : 0;
+  const tone = AMOOD_COLORS[Math.round(g.avg_mood)] || AMOOD_COLORS[3];
   const dist = g.distribution ? `<div class="amood-dist">${[...g.distribution].map((c, i) => `<div title="${AMOOD_LABELS[i + 1]}: ${c}" style="flex:${c};background:${AMOOD_COLORS[i + 1]}"></div>`).reverse().join('')}</div>` : '';
   const trend = withTrend && g.trend ? `<div class="amood-trend" title="Weekly average, last 4 weeks">${g.trend.map(t =>
     `<i title="Week of ${t.week}: ${t.avg ?? 'no data'}" style="height:${t.avg ? Math.max(5, Math.round(t.avg / 5 * 32)) : 3}px;background:${t.avg ? AMOOD_COLORS[Math.round(t.avg)] : 'rgba(255,255,255,.2)'}"></i>`).join('')}</div>` : '';
-  return `<div class="amood-row">${amoodFace(Math.round(g.avg_mood), 42)}<div class="amood-grow">${head}
-    <div class="amood-muted">${g.avg_mood} / 5 average • ${g.responded} of ${g.enrolled} students (${pct}%)</div>${dist}</div>${trend}</div>`;
+  return `<div class="amood-row" style="--tone:${tone}">${amoodFace(Math.round(g.avg_mood), 42)}<div class="amood-grow">${head}
+    <div class="amood-muted">${g.avg_mood} / 5 average • ${g.responded} of ${g.enrolled} students (${pct}%)</div>${dist}</div>${trend}<span class="amood-score">${g.avg_mood}<small>/5</small></span></div>`;
 }
 
 function amoodFlagRowHTML(f, editable) {
@@ -2594,20 +2606,25 @@ function amoodInstructorRow(i) {
 /* ----- sections of the card ----- */
 function amoodTilesHTML(d) {
   const o = d.overall, cur = d.semester.is_current;
-  const tile = (label, value, sub) => `<div class="amood-tile"><div class="amood-muted">${label}</div><b>${value}</b><div class="amood-muted">${sub}</div></div>`;
+  const pct = Math.max(0, Math.min(100, Number(o.participation_pct) || 0));
+  const tile = (icon, label, value, sub, extra = '') =>
+    `<div class="amood-tile"><span class="amood-tile-icon">${amoodIcon(icon)}</span><div class="amood-tile-body"><div class="amood-tile-label">${label}</div><b>${value}</b><div class="amood-muted">${sub}</div>${extra}</div></div>`;
   const avg = o.avg_hidden ? 'Hidden' : o.avg_mood ? `${amoodFace(Math.round(o.avg_mood), 30)}${o.avg_mood}/5` : '—';
-  return tile('Check-ins', Number(o.responses).toLocaleString(), 'this semester')
-    + tile('Average mood', avg, o.avg_hidden ? `fewer than ${d.min_group} responders` : 'selected group')
-    + tile('Participation', `${o.participation_pct}%`, `${o.students} of ${o.active_students} students`)
-    + tile(cur ? 'Need follow-up' : 'Were flagged', o.flagged_count, cur ? `${o.resolved_count} resolved` : 'during this semester');
+  return tile('checkin', 'Check-ins', Number(o.responses).toLocaleString(), 'this semester')
+    + tile('mood', 'Average mood', avg, o.avg_hidden ? `fewer than ${d.min_group} responders` : 'selected group')
+    + tile('people', 'Participation', `${o.participation_pct}%`, `${o.students} of ${o.active_students} students`, `<div class="amood-meter" role="img" aria-label="${pct}% participation"><i style="width:${pct}%"></i></div>`)
+    + tile('heart', cur ? 'Need follow-up' : 'Were flagged', o.flagged_count, cur ? `${o.resolved_count} resolved` : 'during this semester');
 }
 
 function amoodCorrHTML(d) {
   if (!d.correlation.length) return '';
-  return `<div class="amood-corr"><div class="amood-sub">Mood vs. quiz performance</div>${d.correlation.map(c =>
-    `<div class="amood-corr-row"><span>${c.label} <span class="amood-muted">(${c.students} students)</span></span>
-      <div class="amood-bar"><i style="width:${c.hidden ? 0 : c.avg_score}%"></i></div>
-      <strong>${c.hidden ? 'Not enough data' : c.avg_score + '% avg'}</strong></div>`).join('')}</div>`;
+  const tones = [1, 3, 5]; // mostly bad, mixed, mostly good
+  return `<div class="amood-corr"><div class="amood-sub">Mood vs. quiz performance</div>${d.correlation.map((c, i) => {
+    const tone = AMOOD_COLORS[tones[i] || 3];
+    return `<div class="amood-corr-row"><span><i class="amood-dot" style="background:${tone}"></i>${c.label} <span class="amood-muted">(${c.students} student${Number(c.students) === 1 ? '' : 's'})</span></span>
+      <div class="amood-bar"><i style="width:${c.hidden ? 0 : c.avg_score}%;--tone:${tone}"></i></div>
+      <strong class="amood-corr-val${c.hidden ? ' na' : ''}">${c.hidden ? 'Not enough data' : c.avg_score + '% avg'}</strong></div>`;
+  }).join('')}</div>`;
 }
 
 function amoodRenderTab() {

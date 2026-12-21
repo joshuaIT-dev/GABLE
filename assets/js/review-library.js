@@ -118,6 +118,4 @@ async function exportQuizReviewer(quizId,button) {
         const blob=await window.docx.Packer.toBlob(buildQuizReviewer(reviewer));const url=URL.createObjectURL(blob);const link=reviewNode('a');link.href=url;link.download=`GABLE_Quiz_Reviewer_${Number(quizId)}.docx`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }catch(e){const dialog=reviewDialog('Reviewer export', 'export');dialog.append(reviewNode('p',e.message,'review-export-message'));const actions=reviewNode('div',undefined,'review-dialog-actions');const done=reviewNode('button','Got it','btn-primary');done.onclick=()=>dialog.closest('dialog').close();actions.append(done);dialog.append(actions);}finally{if(button)button.disabled=false;}
 }
-document.addEventListener('DOMContentLoaded',()=>{
-    if(reviewRole==='student'){const panel=document.getElementById('panel-scores');if(panel){const toolbar=reviewNode('div',undefined,'review-toolbar');const btn=reviewNode('button','Saved Reviews','btn-primary');btn.onclick=()=>openReviewHistory();toolbar.append(btn);panel.prepend(toolbar);}}
-});
+/* The Saved Reviews button now lives inside the Weak Spot Radar card header (weakspot.js). */
